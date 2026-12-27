@@ -59,6 +59,7 @@ class LIB_EXPORT HubEngine : public ChessEngine
 
 		QString m_variant;	// that the engine was initialized for
 		bool m_ignoreThinking;
+		bool m_hasVariants;	// the engine has a parameter for it
 		bool m_isChanged;	// an option was set since then
 };
 

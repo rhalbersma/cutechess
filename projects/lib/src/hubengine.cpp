@@ -95,6 +95,7 @@ QString seconds(int milliseconds)
 HubEngine::HubEngine(QObject* parent)
 	: ChessEngine(parent),
 	  m_ignoreThinking(false),
+	  m_hasVariants(false),
 	  m_isChanged(false)
 {
 	setName("HubEngine");
@@ -141,7 +142,8 @@ void HubEngine::startGame()
 
 	if (variant != m_variant || m_isChanged)
 	{
-		write("set-param name=variant value=" + variant);
+		if (m_hasVariants)
+			write("set-param name=variant value=" + variant);
 		write("init");
 		// What follows waits for the engine's answer, "ready".
 		ping(false);
@@ -208,6 +210,7 @@ void HubEngine::parseParameter(const QMap<QString, QString>& args)
 
 	if (name == "variant")
 	{
+		m_hasVariants = true;
 		for (const QString& v : values)
 		{
 			if (variantNames().contains(v))
