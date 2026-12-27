@@ -167,7 +167,7 @@ class LIB_EXPORT Board
 		 * Returns the FEN string of the current board position in
 		 * X-Fen or Shredder FEN notation
 		 */
-		QString fenString(FenNotation notation = XFen) const;
+		virtual QString fenString(FenNotation notation = XFen) const;
 		/*!
 		 * Returns the FEN string of the starting position.
 		 * \note This is not always the same as \a defaultFenString().
@@ -181,7 +181,7 @@ class LIB_EXPORT Board
 		 *
 		 * Returns true if successful; otherwise returns false.
 		 */
-		bool setFenString(const QString& fen);
+		virtual bool setFenString(const QString& fen);
 		/*!
 		 * Sets the board position to the default starting position
 		 * of the chess variant.
@@ -303,6 +303,9 @@ class LIB_EXPORT Board
 		virtual bool winPossible(Side side) const;
 
 	protected:
+		/*! Sets the string that startingFenString() returns. */
+		void setStartingFenString(const QString& fen);
+
 		/*!
 		 * Initializes the variant.
 		 *

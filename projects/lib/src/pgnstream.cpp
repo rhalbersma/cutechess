@@ -435,6 +435,12 @@ PgnStream::TokenType PgnStream::readNext()
 				m_tokenType = PgnResult;
 				m_phase = OutOfGame;
 			}
+			// A move in draughts, such as 32-28 or 28x19
+			else if (m_tokenString.contains('-') || m_tokenString.contains('x'))
+			{
+				m_tokenType = PgnMove;
+				m_phase = InGame;
+			}
 			else
 			{
 				if (m_tokenString.endsWith('.'))

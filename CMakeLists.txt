@@ -34,6 +34,8 @@ message(STATUS "Setting up build for Cute Chess version ${CUTECHESS_VERSION}")
 
 add_library(lib STATIC
 	projects/lib/src/board/boardfactory.cpp
+	projects/lib/src/board/draughtsboard.cpp
+	projects/lib/src/board/draughtsreferee.cpp
 	projects/lib/src/board/twokingseachboard.cpp
 	projects/lib/src/board/placementboard.cpp
 	projects/lib/src/board/oukboard.cpp
@@ -173,6 +175,7 @@ target_include_directories(lib PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/src>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/src/board>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/3rdparty/fathom/src>
+	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/3rdparty/ludi-dref>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/components/json/src>
 )
 
@@ -298,6 +301,7 @@ if(WITH_TESTS)
 	endmacro(add_unit_test)
 
 	add_unit_test(chessboard projects/lib/tests/chessboard/tst_board.cpp)
+	add_unit_test(draughtsboard projects/lib/tests/draughtsboard/tst_draughtsboard.cpp)
 	add_unit_test(tb projects/lib/tests/tb/tst_tb.cpp)
 	add_unit_test(sprt projects/lib/tests/sprt/tst_sprt.cpp)
 	add_unit_test(mersenne projects/lib/tests/mersenne/tst_mersenne.cpp)

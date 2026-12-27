@@ -45,6 +45,14 @@ bool EpdRecord::parse(QTextStream& stream)
 
 		m_fen.append(tmp);
 		m_fen.append(" ");
+
+		// The FEN string of draughts, such as W:W31-50:B1-20, is one
+		// field. The side to move is added as in chess.
+		if (i == 0 && tmp.contains(':'))
+		{
+			m_fen.append(tmp.at(0).toLower());
+			break;
+		}
 	}
 
 	// Parse the operations

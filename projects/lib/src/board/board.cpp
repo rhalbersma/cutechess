@@ -679,6 +679,11 @@ bool Board::setFenString(const QString& fen)
 	return true;
 }
 
+void Board::setStartingFenString(const QString& fen)
+{
+	m_startingFen = fen;
+}
+
 void Board::reset()
 {
 	setFenString(defaultFenString());
