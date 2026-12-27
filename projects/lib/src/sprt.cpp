@@ -17,6 +17,8 @@
 */
 
 #include "sprt.h"
+#include "normalizedelo.h"
+#include <algorithm>
 #include <cmath>
 #include <QtGlobal>
 
@@ -138,7 +140,10 @@ Sprt::Sprt()
 	  m_wins(0),
 	  m_losses(0),
 	  m_draws(0),
+	  m_pairs(5, 0),
 	  m_twoSided(false),
+	  m_model(BayesianModel),
+	  m_overPairs(false),
 	  m_decision(Continue),
 	  m_decision2(Continue)
 {
@@ -154,10 +159,17 @@ bool Sprt::isTwoSided() const
 	return m_twoSided;
 }
 
+bool Sprt::isOverPairs() const
+{
+	return m_overPairs;
+}
+
 void Sprt::initialize(double elo0, double elo1,
 		      double alpha, double beta,
-		      bool twoSided)
+		      bool twoSided, Model model,
+		      bool pairs)
 {
+	Q_ASSERT(!pairs || model == NormalizedModel);
 	Q_ASSERT(!twoSided || (0.0 <= elo0 && elo0 < elo1));
 
 	m_elo0 = elo0;
@@ -165,9 +177,28 @@ void Sprt::initialize(double elo0, double elo1,
 	m_alpha = alpha;
 	m_beta = beta;
 	m_twoSided = twoSided;
+	m_model = model;
+	m_overPairs = pairs;
 }
 
-double Sprt::llr(int winCount, int lossCount) const
+double Sprt::llr(bool playersSwapped) const
+{
+	const int wins = playersSwapped ? m_losses : m_wins;
+	const int losses = playersSwapped ? m_wins : m_losses;
+	if (m_model == BayesianModel)
+		return bayesianLlr(wins, losses);
+
+	QVector<int> counts = { losses, m_draws, wins };
+	if (m_overPairs)
+	{
+		counts = m_pairs;
+		if (playersSwapped)
+			std::reverse(counts.begin(), counts.end());
+	}
+	return NormalizedElo(counts).llr(m_elo0, m_elo1);
+}
+
+double Sprt::bayesianLlr(int winCount, int lossCount) const
 {
 	// We add half a point to each class to regularize the model parameters.
 	// This corresponds to a Dirichlet(0.5, 0.5, 0.5) prior distribution,
@@ -229,7 +260,7 @@ Sprt::Status Sprt::status() const
 	if (m_wins < 0 || m_losses < 0 || m_draws < 0)
 		return status;
 
-	status.llr = llr(m_wins, m_losses);
+	status.llr = llr(false);
 	status.lBound = lowerBound();
 	status.uBound = upperBound();
 
@@ -239,7 +270,7 @@ Sprt::Status Sprt::status() const
 		return status;
 	}
 
-	status.llr2 = llr(m_losses, m_wins);
+	status.llr2 = llr(true);
 
 	if (m_decision == AcceptH1)
 		status.result = AcceptH1;
@@ -260,11 +291,36 @@ void Sprt::addGameResult(GameResult result)
 	else if (result == Loss)
 		m_losses++;
 
+	decide();
+}
+
+void Sprt::addPairResult(GameResult first, GameResult second)
+{
+	Q_ASSERT(m_overPairs);
+
+	if (first == NoResult || second == NoResult)
+		return;
+
+	int points = 0;
+	for (GameResult result : { first, second })
+	{
+		if (result == Win)
+			points += 2;
+		else if (result == Draw)
+			points += 1;
+	}
+	m_pairs[points]++;
+
+	decide();
+}
+
+void Sprt::decide()
+{
 	if (!m_twoSided || status().result != Continue)
 		return;
 
 	if (m_decision == Continue)
-		m_decision = decision(llr(m_wins, m_losses));
+		m_decision = decision(llr(false));
 	if (m_decision2 == Continue)
-		m_decision2 = decision(llr(m_losses, m_wins));
+		m_decision2 = decision(llr(true));
 }

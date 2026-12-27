@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is
   stronger, if any
+- SPRT with bounds in normalized Elo: `-sprt` with `model=normalized`
+- SPRT over pairs of games with the same opening and reversed colors: `-sprt`
+  with `model=normalized pairs=true`
+- The results of a match between two players have the normalized Elo difference
 - Draughts and checkers, in 15 variants, with the library `ludi_dref`. Without it
   nothing changes
 - The Hub protocol for draughts engines, `proto=hub`

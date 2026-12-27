@@ -19,6 +19,8 @@
 #ifndef SPRT_H
 #define SPRT_H
 
+#include <QVector>
+
 /*!
  * \brief A Sequential Probability Ratio Test
  *
@@ -39,6 +41,13 @@ class LIB_EXPORT Sprt
 			AcceptH0,	//!< Accept null hypothesis H0
 			AcceptH1,	//!< Accept alternative hypothesis H1
 			AcceptH2	//!< Accept H2, H1 with the players swapped (two-sided test only)
+		};
+
+		/*! What the Elo differences of the test stand for. */
+		enum Model
+		{
+			BayesianModel,	//!< Elo, from the BayesElo model of a game
+			NormalizedModel	//!< Normalized Elo
 		};
 
 		/*! The result of a chess game. */
@@ -70,6 +79,8 @@ class LIB_EXPORT Sprt
 		bool isNull() const;
 		/*! Returns true if the test is two-sided. */
 		bool isTwoSided() const;
+		/*! Returns true if the test is over pairs of games. */
+		bool isOverPairs() const;
 
 		/*!
 		 * Initializes the SPRT.
@@ -90,10 +101,18 @@ class LIB_EXPORT Sprt
 		 * - AcceptH0 if H0 was accepted in both directions
 		 *
 		 * A two-sided test needs 0 <= \a elo0 < \a elo1.
+		 *
+		 * If \a pairs is true, the test is over pairs of games with
+		 * the same opening and reversed colors instead of over single
+		 * games. That needs NormalizedModel as the \a model.
+		 *
+		 * \sa NormalizedElo
 		 */
 		void initialize(double elo0, double elo1,
 				double alpha, double beta,
-				bool twoSided = false);
+				bool twoSided = false,
+				Model model = BayesianModel,
+				bool pairs = false);
 		/*! Returns the current status of the test. */
 		Status status() const;
 		/*!
@@ -103,9 +122,17 @@ class LIB_EXPORT Sprt
 		 * check if H0 or H1 can be accepted.
 		 */
 		void addGameResult(GameResult result);
+		/*!
+		 * Updates a test over pairs with the results of two games.
+		 *
+		 * A pair doesn't count if one of its games has no result.
+		 */
+		void addPairResult(GameResult first, GameResult second);
 
 	private:
-		double llr(int wins, int losses) const;
+		double llr(bool playersSwapped) const;
+		double bayesianLlr(int wins, int losses) const;
+		void decide();
 		double lowerBound() const;
 		double upperBound() const;
 		Result decision(double llr) const;
@@ -117,7 +144,11 @@ class LIB_EXPORT Sprt
 		int m_wins;
 		int m_losses;
 		int m_draws;
+		// Pairs by the first player's score in half points
+		QVector<int> m_pairs;
 		bool m_twoSided;
+		Model m_model;
+		bool m_overPairs;
 		// The decisions of a two-sided test in each direction. A
 		// decision is final, even if the other direction needs more
 		// games.

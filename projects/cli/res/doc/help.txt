@@ -129,6 +129,7 @@ Options:
 			For two-player tournaments this option should be used
 			to set the total number of games to play.
   -sprt elo0=ELO0 elo1=ELO1 alpha=ALPHA beta=BETA [twosided=VALUE]
+        [model=MODEL] [pairs=PAIRS]
 			Use a Sequential Probability Ratio Test as a termination
 			criterion for the match. This option should only be used
 			in matches between two players to test if engine A is
@@ -145,6 +146,17 @@ Options:
 			A, and H0 that neither of them is. ALPHA is divided
 			between the two directions, and ELO0 can't be negative.
 			The default value is 'false'.
+			MODEL is what ELO0 and ELO1 stand for: 'bayesian' for
+			Elo (default), or 'normalized' for normalized Elo,
+			which is the average score above 50% divided by the
+			standard deviation of a game's score. The number of
+			games that a test takes then doesn't depend on the
+			draw rate.
+			If PAIRS is 'true', the test is over pairs of games
+			with the same opening and reversed colors, so that
+			openings that favor one side don't matter. It needs
+			model=normalized, and '-games 2 -repeat'. The default
+			value is 'false'.
   -ratinginterval N	Set the interval for printing the ratings to N games.
   -outcomeinterval N	Set the interval for printing outcomes to N games.
   -debug		Display all engine input and output
