@@ -104,7 +104,7 @@ ENGINE CONFIGURATION
      command : string
 	     The engine command.
 
-     protocol : "uci" | "xboard" | "hub"
+     protocol : "uci" | "xboard" | "hub" | "cb"
 	     The protocol used by this engine.
 
      Other available options for an engine configuration are:
@@ -124,6 +124,11 @@ ENGINE CONFIGURATION
 
 	     This option should be used with engines that always report scores
 	     from white's perspective.
+
+     moveOverhead : number
+	     The time in milliseconds to keep back for each move, for what a
+	     move costs besides thinking.  The default is 10 with protocol cb,
+	     and 0 with hub.
 
      ponder : true | false
 	     When true enable pondering if the engine supports it.  The

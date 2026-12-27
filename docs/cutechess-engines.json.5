@@ -142,7 +142,7 @@ Required options for each engine configuration are:
 The name of the engine.
 .It Ic command No \&: Ar string
 The engine command.
-.It Ic protocol No \&: \(dquci\(dq | \(dqxboard\(dq | \(dqhub\(dq
+.It Ic protocol No \&: \(dquci\(dq | \(dqxboard\(dq | \(dqhub\(dq | \(dqcb\(dq
 The protocol used by this engine.
 .El
 .Pp
@@ -163,6 +163,12 @@ The default is
 .Pp
 This option should be used with engines that always report scores from
 white's perspective.
+.It Ic moveOverhead No \&: Ar number
+The time in milliseconds to keep back for each move, for what a move costs besides thinking.
+The default is 10 with protocol
+.Cm cb ,
+and 0 with
+.Cm hub .
 .It Ic ponder No \&: Cm true | Cm false
 When
 .Cm true

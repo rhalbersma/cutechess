@@ -36,7 +36,9 @@ add_library(lib STATIC
 	projects/lib/src/board/boardfactory.cpp
 	projects/lib/src/board/draughtsboard.cpp
 	projects/lib/src/board/draughtsreferee.cpp
+	projects/lib/src/cbengine.cpp
 	projects/lib/src/hubengine.cpp
+	projects/lib/src/timemanager.cpp
 	projects/lib/src/board/twokingseachboard.cpp
 	projects/lib/src/board/placementboard.cpp
 	projects/lib/src/board/oukboard.cpp
@@ -306,6 +308,8 @@ if(WITH_TESTS)
 	add_unit_test(draughtsboard projects/lib/tests/draughtsboard/tst_draughtsboard.cpp)
 	add_unit_test(tb projects/lib/tests/tb/tst_tb.cpp)
 	add_unit_test(sprt projects/lib/tests/sprt/tst_sprt.cpp)
+	add_unit_test(timemanager projects/lib/tests/timemanager/tst_timemanager.cpp)
+	add_unit_test(cbengine projects/lib/tests/cbengine/tst_cbengine.cpp)
 	add_unit_test(mersenne projects/lib/tests/mersenne/tst_mersenne.cpp)
 	add_unit_test(tournamentplayer projects/lib/tests/tournamentplayer/tst_tournamentplayer.cpp)
 	add_unit_test(tournamentpair projects/lib/tests/tournamentpair/tst_tournamentpair.cpp)

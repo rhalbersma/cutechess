@@ -48,6 +48,8 @@ class LIB_EXPORT EngineConfiguration
 		static constexpr double timeoutScaleMin = 0.2;
 		/*! Maximal value for timeout scaling */
 		static constexpr double timeoutScaleMax = 120.0;
+		/*! The maximum allowed move overhead, in milliseconds. */
+		static constexpr int moveOverheadMax = 5000;
 
 		/*! Creates an empty chess engine configuration. */
 		EngineConfiguration();
@@ -228,6 +230,19 @@ class LIB_EXPORT EngineConfiguration
 		void setTimeoutScale(double value);
 
 		/*!
+		 * Returns the time in milliseconds that a move costs the
+		 * engine besides its thinking, or -1 for the default of the
+		 * protocol.
+		 */
+		int moveOverhead() const;
+		/*!
+		 * Sets the move overhead to \a value.
+		 *
+		 * It's used for engines that need help to divide their time.
+		 */
+		void setMoveOverhead(int value);
+
+		/*!
 		 * Returns true if debug mode is enabled for the engine,
 		 * else false.
 		 */
@@ -255,6 +270,7 @@ class LIB_EXPORT EngineConfiguration
 		bool m_pondering;
 		bool m_validateClaims;
 		double m_timeoutScale;
+		int m_moveOverhead;
 		RestartMode m_restartMode;
 		bool m_debugEnabled;
 };

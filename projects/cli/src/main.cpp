@@ -197,6 +197,18 @@ bool parseEngine(const QStringList& args, EngineData& data)
 			}
 			data.tc.setExpiryMargin(margin);
 		}
+		// What a move costs an engine besides its thinking
+		else if (name == "moveoverhead")
+		{
+			bool ok = false;
+			int overhead = val.toInt(&ok);
+			if (!ok || overhead < 0 || overhead > EngineConfiguration::moveOverheadMax)
+			{
+				qWarning() << "Invalid move overhead:" << val;
+				return false;
+			}
+			data.config.setMoveOverhead(overhead);
+		}
 		else if (name == "book")
 			data.book = val;
 		else if (name == "bookdepth")

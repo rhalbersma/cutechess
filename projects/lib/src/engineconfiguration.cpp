@@ -28,6 +28,7 @@ EngineConfiguration::EngineConfiguration()
 	  m_pondering(false),
 	  m_validateClaims(true),
 	  m_timeoutScale(1.0),
+	  m_moveOverhead(-1),
 	  m_restartMode(RestartAuto),
 	  m_debugEnabled(false)
 {
@@ -44,6 +45,7 @@ EngineConfiguration::EngineConfiguration(const QString& name,
 	  m_pondering(false),
 	  m_validateClaims(true),
 	  m_timeoutScale(1.0),
+	  m_moveOverhead(-1),
 	  m_restartMode(RestartAuto),
 	  m_debugEnabled(false)
 {
@@ -55,6 +57,7 @@ EngineConfiguration::EngineConfiguration(const QVariant& variant)
 	  m_pondering(false),
 	  m_validateClaims(true),
 	  m_timeoutScale(1.0),
+	  m_moveOverhead(-1),
 	  m_restartMode(RestartAuto),
 	  m_debugEnabled(false)
 {
@@ -67,6 +70,8 @@ EngineConfiguration::EngineConfiguration(const QVariant& variant)
 	setProtocol(map["protocol"].toString());
 
 	bool ok = true;
+	if (map.contains("moveOverhead"))
+		setMoveOverhead(map["moveOverhead"].toInt());
 	if (map.contains("timeoutScaleFactor"))
 	{
 		double tscale = map["timeoutScaleFactor"].toDouble(&ok);
@@ -125,6 +130,7 @@ EngineConfiguration::EngineConfiguration(const EngineConfiguration& other)
 	  m_pondering(other.m_pondering),
 	  m_validateClaims(other.m_validateClaims),
 	  m_timeoutScale(other.m_timeoutScale),
+	  m_moveOverhead(other.m_moveOverhead),
 	  m_restartMode(other.m_restartMode),
 	  m_debugEnabled(other.debugEnabled())
 {
@@ -151,6 +157,7 @@ EngineConfiguration& EngineConfiguration::operator=(EngineConfiguration&& other)
 	m_pondering = other.m_pondering;
 	m_validateClaims = other.m_validateClaims;
 	m_timeoutScale = other.m_timeoutScale;
+	m_moveOverhead = other.m_moveOverhead;
 	m_restartMode = other.m_restartMode;
 	m_debugEnabled =other.m_debugEnabled;
 	m_options = other.m_options;
@@ -175,6 +182,8 @@ QVariant EngineConfiguration::toVariant() const
 	map.insert("stderrFile", m_stderrFile);
 	map.insert("protocol", m_protocol);
 	map.insert("timeoutScaleFactor", m_timeoutScale);
+	if (m_moveOverhead >= 0)
+		map.insert("moveOverhead", m_moveOverhead);
 
 	if (!m_initStrings.isEmpty())
 		map.insert("initStrings", m_initStrings);
@@ -398,6 +407,16 @@ bool EngineConfiguration::debugEnabled() const
 	return m_debugEnabled;
 }
 
+int EngineConfiguration::moveOverhead() const
+{
+	return m_moveOverhead;
+}
+
+void EngineConfiguration::setMoveOverhead(int value)
+{
+	m_moveOverhead = qBound(-1, value, moveOverheadMax);
+}
+
 void EngineConfiguration::setDebugEnabled(bool enabled)
 {
 	m_debugEnabled = enabled;
@@ -413,6 +432,7 @@ EngineConfiguration& EngineConfiguration::operator=(const EngineConfiguration& o
 		m_stderrFile = other.m_stderrFile;
 		m_protocol = other.m_protocol;
 		m_timeoutScale = other.m_timeoutScale;
+		m_moveOverhead = other.m_moveOverhead;
 		m_arguments = other.m_arguments;
 		m_initStrings = other.m_initStrings;
 		m_variants = other.m_variants;

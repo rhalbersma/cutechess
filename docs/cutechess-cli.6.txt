@@ -296,7 +296,7 @@ DESCRIPTION
      stderr=arg
 	     Redirect standard error output to file arg.
 
-     proto=[uci | xboard | hub]
+     proto=[uci | xboard | hub | cb]
 	     Set the protocol.	Draughts engines speak hub.
 
      tc=[tcformat | inf]
@@ -332,6 +332,13 @@ DESCRIPTION
 
      timemargin=n
 	     Let engines go n milliseconds over the time limit.
+
+     moveoverhead=n
+	     Keep n milliseconds back for each move, for what a move costs
+	     besides thinking, and divide the time like Stockfish does.	 The
+	     default is 10 with protocol cb.  With hub the default is 0: the
+	     engine divides the whole time by itself.  Other protocols don't
+	     use this.
 
      book=file
 	     Use file (Polyglot book file) as the opening book.

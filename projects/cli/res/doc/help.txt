@@ -226,6 +226,7 @@ Engine options:
 			'xboard': The Xboard/Winboard/CECP protocol
 			'uci': The Universal Chess Interface
 			'hub': The Hub protocol for draughts
+			'cb': An engine for CheckerBoard, a DLL
   tc=TIMECONTROL	Set the time control to TIMECONTROL. The format is
 			moves/time+increment, where 'moves' is the number of
 			moves per tc, 'time' is time per tc (either seconds or
@@ -235,6 +236,11 @@ Engine options:
   st=N			Set the time limit for each move to N seconds.
 			This option can't be used in combination with "tc".
   timemargin=N		Let engines go N milliseconds over the time limit.
+  moveoverhead=N	Keep N milliseconds back for each move, for what a move
+			costs besides thinking, and divide the time like
+			Stockfish does. The default is 10 with protocol 'cb'.
+			With 'hub' the default is 0: the engine divides the
+			whole time by itself. Other protocols don't use this.
   book=FILE		Use FILE (Polyglot book file) as the opening book
   bookdepth=N		Set the maximum book depth (in fullmoves) to N
   whitepov		Invert the engine's scores when it plays black. This

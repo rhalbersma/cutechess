@@ -18,11 +18,13 @@
 
 #include "hubengine.h"
 
+#include <QTimer>
 #include <QMap>
 #include <QRegularExpression>
 #include "board/draughtsboard.h"
 #include "enginecheckoption.h"
 #include "enginecombooption.h"
+#include "engineconfiguration.h"
 #include "enginespinoption.h"
 #include "enginetextoption.h"
 #include "timecontrol.h"
@@ -94,11 +96,46 @@ QString seconds(int milliseconds)
 
 HubEngine::HubEngine(QObject* parent)
 	: ChessEngine(parent),
+	  m_limitTimer(new QTimer(this)),
+	  m_moveOverhead(0),
 	  m_ignoreThinking(false),
 	  m_hasVariants(false),
 	  m_isChanged(false)
 {
 	setName("HubEngine");
+	m_limitTimer->setSingleShot(true);
+	m_limitTimer->setTimerType(Qt::PreciseTimer);
+	connect(m_limitTimer, SIGNAL(timeout()), this, SLOT(onTimeLimit()));
+	connect(this, SIGNAL(moveMade(Chess::Move)), m_limitTimer, SLOT(stop()));
+}
+
+void HubEngine::applyConfiguration(const EngineConfiguration& configuration)
+{
+	ChessEngine::applyConfiguration(configuration);
+	m_moveOverhead = configuration.moveOverhead();
+	if (m_moveOverhead < 0)
+		m_moveOverhead = defaultMoveOverhead();
+	m_timeManager = TimeManager(m_moveOverhead);
+}
+
+int HubEngine::defaultMoveOverhead() const
+{
+	return 0;
+}
+
+TimeManager::Plan HubEngine::planTime()
+{
+	const TimeControl* tc = timeControl();
+	const TimeControl* other = opponent()->timeControl();
+	const int otherTime = other->isInfinite() ? tc->timeLeft() : other->timeLeft();
+	return m_timeManager.plan({ tc->timeLeft(), tc->timeIncrement(), tc->movesLeft(),
+				    otherTime, board()->plyCount() });
+}
+
+void HubEngine::onTimeLimit()
+{
+	if (state() == Thinking)
+		sendStop();
 }
 
 QString HubEngine::protocol() const
@@ -139,6 +176,8 @@ void HubEngine::startGame()
 {
 	const QString variant = draughtsBoard()->hubVariant();
 	m_ignoreThinking = false;
+	m_limitTimer->stop();
+	m_timeManager.reset();
 
 	if (variant != m_variant || m_isChanged)
 	{
@@ -184,16 +223,31 @@ void HubEngine::startThinking()
 	else if (tc->timePerMove() > 0)
 		level += " move-time=" + seconds(tc->timeLeft());
 	else
-	{
-		if (tc->movesLeft() > 0)
-			level += QString(" moves=%1").arg(tc->movesLeft());
-		// The engine adds the increment for this move itself.
-		level += " time=" + seconds(tc->timeLeft() - tc->timeIncrement());
-		if (tc->timeIncrement() > 0)
-			level += " inc=" + seconds(tc->timeIncrement());
-	}
+		level += clockArguments();
 	write(level);
 	write("go think");
+}
+
+QString HubEngine::clockArguments()
+{
+	const TimeControl* tc = timeControl();
+	int timeLeft = tc->timeLeft();
+	if (m_moveOverhead > 0)
+	{
+		const TimeManager::Plan plan = planTime();
+		timeLeft = plan.timeLeft;
+		// Not at the maximum of the plan: in a fast game that comes
+		// before some engines have found any move.
+		m_limitTimer->start(plan.limit);
+	}
+	QString args;
+	if (tc->movesLeft() > 0)
+		args += QString(" moves=%1").arg(tc->movesLeft());
+	// The engine adds the increment for this move itself.
+	args += " time=" + seconds(timeLeft - tc->timeIncrement());
+	if (tc->timeIncrement() > 0)
+		args += " inc=" + seconds(tc->timeIncrement());
+	return args;
 }
 
 void HubEngine::sendOption(const QString& name, const QVariant& value)

@@ -20,6 +20,9 @@
 #define HUBENGINE_H
 
 #include "chessengine.h"
+#include "timemanager.h"
+
+class QTimer;
 
 namespace Chess { class DraughtsBoard; }
 
@@ -36,6 +39,7 @@ class LIB_EXPORT HubEngine : public ChessEngine
 		HubEngine(QObject* parent = nullptr);
 
 		// Inherited from ChessEngine
+		virtual void applyConfiguration(const EngineConfiguration& configuration);
 		virtual void endGame(const Chess::Result& result);
 		virtual void makeMove(const Chess::Move& move);
 		virtual QString protocol() const;
@@ -50,6 +54,19 @@ class LIB_EXPORT HubEngine : public ChessEngine
 		virtual void startThinking();
 		virtual void parseLine(const QString& line);
 		virtual void sendOption(const QString& name, const QVariant& value);
+		/*! Returns the arguments of a level command for the time on the clock. */
+		virtual QString clockArguments();
+		/*!
+		 * Returns the time in milliseconds to keep back for each move
+		 * if the configuration doesn't have it. With 0, the engine
+		 * knows the whole clock and has to take care of itself.
+		 */
+		virtual int defaultMoveOverhead() const;
+		/*! Divides the time on the clock, as Stockfish would. */
+		TimeManager::Plan planTime();
+
+	private slots:
+		void onTimeLimit();
 
 	private:
 		Chess::DraughtsBoard* draughtsBoard();
@@ -57,6 +74,9 @@ class LIB_EXPORT HubEngine : public ChessEngine
 		void parseInfo(const QMap<QString, QString>& args);
 		void parseDone(const QMap<QString, QString>& args);
 
+		TimeManager m_timeManager;
+		QTimer* m_limitTimer;	// after which the engine has to move
+		int m_moveOverhead;
 		QString m_variant;	// that the engine was initialized for
 		bool m_ignoreThinking;
 		bool m_hasVariants;	// the engine has a parameter for it

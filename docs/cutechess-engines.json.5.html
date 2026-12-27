@@ -149,7 +149,8 @@
   <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol</code></a>
     <span class="No">: &quot;uci&quot;</span> |
     <span class="No">&quot;xboard&quot;</span> |
-    <span class="No">&quot;hub&quot;</span></dt>
+    <span class="No">&quot;hub&quot;</span> |
+    <span class="No">&quot;cb&quot;</span></dt>
   <dd>The protocol used by this engine.</dd>
 </dl>
 <p class="Pp">Other available options for an engine configuration are:</p>
@@ -172,6 +173,11 @@
     <p class="Pp">This option should be used with engines that always report
         scores from white's perspective.</p>
   </dd>
+  <dt id="moveOverhead"><a class="permalink" href="#moveOverhead"><code class="Ic">moveOverhead</code></a>
+    <span class="No">:</span> <var class="Ar">number</var></dt>
+  <dd>The time in milliseconds to keep back for each move, for what a move costs
+      besides thinking. The default is 10 with protocol
+      <code class="Cm">cb</code>, and 0 with <code class="Cm">hub</code>.</dd>
   <dt id="ponder"><a class="permalink" href="#ponder"><code class="Ic">ponder</code></a>
     <span class="No">:</span> <code class="Cm">true</code> |
     <a class="permalink" href="#false~2"><code class="Cm" id="false~2">false</code></a></dt>

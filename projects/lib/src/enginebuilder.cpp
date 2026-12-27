@@ -17,8 +17,10 @@
 */
 
 #include "enginebuilder.h"
+#include <QCoreApplication>
 #include <QDir>
 #include "engineprocess.h"
+#include "cbengine.h"
 #include "enginefactory.h"
 
 
@@ -55,6 +57,18 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 		return nullptr;
 	}
 
+	QStringList arguments = m_config.arguments();
+	if (m_config.protocol() == "cb")
+	{
+		const QString message = CbEngine::findBridge(QCoreApplication::applicationDirPath(),
+							     cmd, arguments, workDir);
+		if (!message.isEmpty())
+		{
+			setError(error, message);
+			return nullptr;
+		}
+	}
+
 	EngineProcess* process = new EngineProcess();
 
 	if (workDir.isEmpty())
@@ -71,7 +85,7 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 	if (!stderrFile.isEmpty())
 		process->setStandardErrorFile(stderrFile, QIODevice::Append);
 
-	process->start(cmd, m_config.arguments());
+	process->start(cmd, arguments);
 
 	bool ok = process->waitForStarted();
 	if (!ok)

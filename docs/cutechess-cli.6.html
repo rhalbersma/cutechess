@@ -442,7 +442,8 @@
   <dt id="stderr"><a class="permalink" href="#stderr"><code class="Ic">stderr</code></a>=<var class="Ar">arg</var></dt>
   <dd>Redirect standard error output to file <var class="Ar">arg</var>.</dd>
   <dt id="proto"><a class="permalink" href="#proto"><code class="Ic">proto</code></a>=[<code class="Cm">uci</code>
-    | <code class="Cm">xboard</code> | <code class="Cm">hub</code>]</dt>
+    | <code class="Cm">xboard</code> | <code class="Cm">hub</code> |
+    <code class="Cm">cb</code>]</dt>
   <dd>Set the protocol. Draughts engines speak <code class="Cm">hub</code>.</dd>
   <dt id="tc"><a class="permalink" href="#tc"><code class="Ic">tc</code></a>=[<var class="Ar">tcformat</var>
     | <code class="Cm">inf</code>]</dt>
@@ -480,6 +481,12 @@
   <dt id="timemargin"><a class="permalink" href="#timemargin"><code class="Ic">timemargin</code></a>=<var class="Ar">n</var></dt>
   <dd>Let engines go <var class="Ar">n</var> milliseconds over the time
     limit.</dd>
+  <dt id="moveoverhead"><a class="permalink" href="#moveoverhead"><code class="Ic">moveoverhead</code></a>=<var class="Ar">n</var></dt>
+  <dd>Keep <var class="Ar">n</var> milliseconds back for each move, for what a
+      move costs besides thinking, and divide the time like Stockfish does. The
+      default is 10 with protocol <code class="Cm">cb</code>. With
+      <code class="Cm">hub</code> the default is 0: the engine divides the whole
+      time by itself. Other protocols don't use this.</dd>
   <dt id="book"><a class="permalink" href="#book"><code class="Ic">book</code></a>=<var class="Ar">file</var></dt>
   <dd>Use <var class="Ar">file</var> (Polyglot book file) as the opening
     book.</dd>

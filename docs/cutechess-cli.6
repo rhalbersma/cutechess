@@ -489,7 +489,7 @@ Set the working directory to
 .It Ic stderr Ns = Ns Ar arg
 Redirect standard error output to file
 .Ar arg .
-.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub
+.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub | Cm cb
 Set the protocol.
 Draughts engines speak
 .Cm hub .
@@ -541,6 +541,16 @@ option.
 Let engines go
 .Ar n
 milliseconds over the time limit.
+.It Ic moveoverhead Ns = Ns Ar n
+Keep
+.Ar n
+milliseconds back for each move, for what a move costs besides thinking, and divide the time like Stockfish does.
+The default is 10 with protocol
+.Cm cb .
+With
+.Cm hub
+the default is 0: the engine divides the whole time by itself.
+Other protocols don't use this.
 .It Ic book Ns = Ns Ar file
 Use
 .Ar file
