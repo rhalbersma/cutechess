@@ -431,16 +431,29 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// SPRT-based stopping rule
 		else if (name == "-sprt")
 		{
-			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta");
+			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta|twosided=false");
 			bool sprtOk[4];
 			double elo0 = params["elo0"].toDouble(sprtOk);
 			double elo1 = params["elo1"].toDouble(sprtOk + 1);
 			double alpha = params["alpha"].toDouble(sprtOk + 2);
 			double beta = params["beta"].toDouble(sprtOk + 3);
 
+			bool twoSided = params["twosided"] == "true";
+
 			ok = (sprtOk[0] && sprtOk[1] && sprtOk[2] && sprtOk[3]);
+			if (ok && !twoSided && params["twosided"] != "false")
+			{
+				qWarning("Invalid value for the twosided parameter of -sprt: \"%s\"",
+					 qUtf8Printable(params["twosided"]));
+				ok = false;
+			}
+			if (ok && twoSided && (elo0 < 0.0 || elo0 >= elo1))
+			{
+				qWarning("A two-sided SPRT needs 0 <= elo0 < elo1");
+				ok = false;
+			}
 			if (ok)
-				tournament->sprt()->initialize(elo0, elo1, alpha, beta);
+				tournament->sprt()->initialize(elo0, elo1, alpha, beta, twoSided);
 		}
 		// Interval for rating list updates
 		else if (name == "-ratinginterval")

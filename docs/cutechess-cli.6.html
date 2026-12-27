@@ -282,7 +282,8 @@
     <code class="Cm">elo0</code>=<var class="Ar">E0</var>
     <code class="Cm">elo1</code>=<var class="Ar">E1</var>
     <code class="Cm">alpha</code>=<var class="Ar">&#x03B1;</var>
-    <code class="Cm">beta</code>=<var class="Ar">&#x03B2;</var></dt>
+    <code class="Cm">beta</code>=<var class="Ar">&#x03B2;</var>
+    [<code class="Cm">twosided</code>=<var class="Ar">value</var>]</dt>
   <dd>Use a Sequential Probability Ratio Test as a termination criterion for the
       match.
     <p class="Pp">This option should only be used in matches between two players
@@ -296,6 +297,12 @@
     <p class="Pp">The match is stopped if either H0 or H1 is accepted or if the
         maximum number of games set by <code class="Fl">-rounds</code> and / or
         <code class="Fl">-games</code> is reached.</p>
+    <p class="Pp">If <var class="Ar">value</var> is <code class="Cm">true</code>,
+        the test finds out which of P1 and P2 is stronger, if any. H2 is then
+        that P2 is stronger than P1, and H0 that neither of them is.
+        <var class="Ar">&#x03B1;</var> is divided between the two directions, and
+        <var class="Ar">E0</var> can't be negative. The default value is
+        <code class="Cm">false</code>.</p>
   </dd>
   <dt id="ratinginterval"><a class="permalink" href="#ratinginterval"><code class="Fl">-ratinginterval</code></a>
     <var class="Ar">n</var></dt>

@@ -37,7 +37,8 @@ class LIB_EXPORT Sprt
 		{
 			Continue,	//!< Continue monitoring
 			AcceptH0,	//!< Accept null hypothesis H0
-			AcceptH1	//!< Accept alternative hypothesis H1
+			AcceptH1,	//!< Accept alternative hypothesis H1
+			AcceptH2	//!< Accept H2, H1 with the players swapped (two-sided test only)
 		};
 
 		/*! The result of a chess game. */
@@ -53,7 +54,8 @@ class LIB_EXPORT Sprt
 		struct Status
 		{
 			Result result;	//!< Test result
-			double llr;	//!< Log-likelihood ratio
+			double llr;	//!< Log-likelihood ratio of H1 to H0
+			double llr2;	//!< Log-likelihood ratio of H2 to its H0 (two-sided test only)
 			double lBound;	//!< Lower bound
 			double uBound;	//!< Upper bound
 		};
@@ -66,6 +68,8 @@ class LIB_EXPORT Sprt
 		 * returns false.
 		 */
 		bool isNull() const;
+		/*! Returns true if the test is two-sided. */
+		bool isTwoSided() const;
 
 		/*!
 		 * Initializes the SPRT.
@@ -75,9 +79,21 @@ class LIB_EXPORT Sprt
 		 *
 		 * \a alpha is the maximum probability for a type I error and
 		 * \a beta for a type II error outside interval [elo0, elo1].
+		 *
+		 * If \a twoSided is true, the test finds out which of the
+		 * players is stronger, if any. It runs the one-sided test in
+		 * both directions, each with half of \a alpha, so that \a alpha
+		 * is the maximum probability for finding a difference when
+		 * there is none. The result is:
+		 * - AcceptH1 if player A is stronger than player B
+		 * - AcceptH2 if player B is stronger than player A
+		 * - AcceptH0 if H0 was accepted in both directions
+		 *
+		 * A two-sided test needs 0 <= \a elo0 < \a elo1.
 		 */
 		void initialize(double elo0, double elo1,
-				double alpha, double beta);
+				double alpha, double beta,
+				bool twoSided = false);
 		/*! Returns the current status of the test. */
 		Status status() const;
 		/*!
@@ -89,6 +105,11 @@ class LIB_EXPORT Sprt
 		void addGameResult(GameResult result);
 
 	private:
+		double llr(int wins, int losses) const;
+		double lowerBound() const;
+		double upperBound() const;
+		Result decision(double llr) const;
+
 		double m_elo0;
 		double m_elo1;
 		double m_alpha;
@@ -96,6 +117,12 @@ class LIB_EXPORT Sprt
 		int m_wins;
 		int m_losses;
 		int m_draws;
+		bool m_twoSided;
+		// The decisions of a two-sided test in each direction. A
+		// decision is final, even if the other direction needs more
+		// games.
+		Result m_decision;
+		Result m_decision2;
 };
 
 #endif // SPRT_H

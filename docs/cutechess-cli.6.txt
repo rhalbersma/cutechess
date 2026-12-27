@@ -159,7 +159,7 @@ DESCRIPTION
 	     tournaments this option should be used to set the total number of
 	     games to play.
 
-     -sprt elo0=E0 elo1=E1 alpha=<alpha> beta=<beta>
+     -sprt elo0=E0 elo1=E1 alpha=<alpha> beta=<beta> [twosided=value]
 	     Use a Sequential Probability Ratio Test as a termination
 	     criterion for the match.
 
@@ -174,6 +174,12 @@ DESCRIPTION
 	     The match is stopped if either H0 or H1 is accepted or if the
 	     maximum number of games set by -rounds and / or -games is
 	     reached.
+
+	     If value is true, the test finds out which of P1 and P2 is
+	     stronger, if any.  H2 is then that P2 is stronger than P1, and H0
+	     that neither of them is.  <alpha> is divided between the two
+	     directions, and E0 can't be negative.  The default value is
+	     false.
 
      -ratinginterval n
 	     Set the interval for printing the ratings to n games.
