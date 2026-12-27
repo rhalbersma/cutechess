@@ -104,6 +104,12 @@ DESCRIPTION
 				 Symmetrized Wild 9
 		  standard	 Standard Chess (default)
 
+	     The draughts variants are international, killer, breakthrough,
+	     frisian, losing, checkers, suicidecheckers, kingscourt, italian,
+	     pool, spanish, russian, brazilian, czech and thai.	 Their rules
+	     are in the library ludi_dref, which has to be in the folder of
+	     the program.
+
      -concurrency n
 	     Set the maximum number of concurrent games to n.
 
@@ -176,7 +182,7 @@ DESCRIPTION
 	     reached.
 
 	     If value is true, the test finds out which of P1 and P2 is
-	     stronger, if any.  H2 is then that P2 is stronger than P1, and H0
+	     stronger, if any.	H2 is then that P2 is stronger than P1, and H0
 	     that neither of them is.  <alpha> is divided between the two
 	     directions, and E0 can't be negative.  The default value is
 	     false.
@@ -278,8 +284,8 @@ DESCRIPTION
      stderr=arg
 	     Redirect standard error output to file arg.
 
-     proto=[uci | xboard]
-	     Set the chess protocol.
+     proto=[uci | xboard | hub]
+	     Set the protocol.	Draughts engines speak hub.
 
      tc=[tcformat | inf]
 	     Set the time control.  The format is moves/time+increment, where

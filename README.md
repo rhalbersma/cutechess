@@ -6,6 +6,18 @@ Cute Chess is a graphical user interface, command-line interface and a library
 for playing chess. Cute Chess is written in C++ using the [Qt
 framework](https://www.qt.io/).
 
+## Draughts
+
+This branch also referees draughts and checkers, in 15 variants, between engines
+that speak the Hub protocol. The rules are in a library of their own,
+[ludi-dref](https://github.com/rhalbersma/ludi-dref), which has to be in the same
+folder as the program: `ludi_dref.dll` on Windows and `libludi_dref.so` on Linux.
+Cute Chess is built as always, and without the library it is the ordinary one.
+
+    cutechess-cli -variant checkers \
+        -engine name=A cmd=./a proto=hub -engine name=B cmd=./b proto=hub \
+        -each tc=10+0.1 -openings file=3-move.epd format=epd -games 2 -repeat -rounds 156
+
 ## Installation
 
 ### Binaries

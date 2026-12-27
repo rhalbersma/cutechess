@@ -85,6 +85,11 @@ Options:
 			'twokings': Two Kings Each Chess (Wild 9)
 			'twokingssymmetric': Symmetrical Two Kings Each Chess
 			'standard': Standard Chess (default).
+			With the library ludi_dref in the folder of the program
+			also draughts: 'international', 'killer',
+			'breakthrough', 'frisian', 'losing', 'checkers',
+			'suicidecheckers', 'kingscourt', 'italian', 'pool',
+			'spanish', 'russian', 'brazilian', 'czech' and 'thai'.
   -concurrency N	Set the maximum number of concurrent games to N
   -draw movenumber=NUMBER movecount=COUNT score=SCORE
 			Adjudicate the game as a draw if the score of both
@@ -205,9 +210,10 @@ Engine options:
 			than two engines.
   trust			Trust result claims from the engine without validation.
 			By default all claims are validated.
-  proto=PROTOCOL	Set the chess protocol to PROTOCOL, which can be one of:
+  proto=PROTOCOL	Set the protocol to PROTOCOL, which can be one of:
 			'xboard': The Xboard/Winboard/CECP protocol
 			'uci': The Universal Chess Interface
+			'hub': The Hub protocol for draughts
   tc=TIMECONTROL	Set the time control to TIMECONTROL. The format is
 			moves/time+increment, where 'moves' is the number of
 			moves per tc, 'time' is time per tc (either seconds or

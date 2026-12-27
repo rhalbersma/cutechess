@@ -19,10 +19,12 @@
 #include "enginefactory.h"
 #include "xboardengine.h"
 #include "uciengine.h"
+#include "hubengine.h"
 
 
 REGISTER_ENGINE_CLASS(XboardEngine, "xboard")
 REGISTER_ENGINE_CLASS(UciEngine, "uci")
+REGISTER_ENGINE_CLASS(HubEngine, "hub")
 
 ClassRegistry<ChessEngine>* EngineFactory::registry()
 {

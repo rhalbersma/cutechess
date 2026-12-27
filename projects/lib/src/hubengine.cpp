@@ -1,0 +1,294 @@
+/*
+    This file is part of Cute Chess.
+    Copyright (C) 2008-2018 Cute Chess authors
+
+    Cute Chess is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Cute Chess is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "hubengine.h"
+
+#include <QMap>
+#include <QRegularExpression>
+#include "board/draughtsboard.h"
+#include "enginecheckoption.h"
+#include "enginecombooption.h"
+#include "enginespinoption.h"
+#include "enginetextoption.h"
+#include "timecontrol.h"
+
+namespace {
+
+// The variants by the names that Hub has for them.
+const QMap<QString, QString>& variantNames()
+{
+	static const QMap<QString, QString> names = []()
+	{
+		QMap<QString, QString> map;
+		const QStringList variants = DraughtsReferee::variants();
+		for (const QString& variant : variants)
+			map[DraughtsReferee(variant).hubVariant()] = variant;
+		return map;
+	}();
+	return names;
+}
+
+// Splits a line such as: param name=book value="my book" type=string
+QString split(const QString& line, QMap<QString, QString>& args)
+{
+	QString command;
+	int i = 0;
+	while (i < line.size())
+	{
+		if (line.at(i).isSpace())
+		{
+			i++;
+			continue;
+		}
+		QString name;
+		QString value;
+		while (i < line.size() && !line.at(i).isSpace() && line.at(i) != '=')
+			name += line.at(i++);
+		if (i < line.size() && line.at(i) == '=')
+		{
+			i++;
+			const bool quoted = i < line.size() && line.at(i) == '"';
+			if (quoted)
+				i++;
+			while (i < line.size() && (quoted ? line.at(i) != '"' : !line.at(i).isSpace()))
+				value += line.at(i++);
+			if (quoted)
+				i++;
+		}
+		if (command.isEmpty())
+			command = name;
+		else
+			args[name] = value;
+	}
+	return command;
+}
+
+QString quoted(const QString& value)
+{
+	if (!value.isEmpty() && !value.contains(' ') && !value.contains('='))
+		return value;
+	return '"' + value + '"';
+}
+
+QString seconds(int milliseconds)
+{
+	return QString::number(qMax(milliseconds, 0) / 1000.0, 'f', 3);
+}
+
+} // namespace
+
+HubEngine::HubEngine(QObject* parent)
+	: ChessEngine(parent),
+	  m_ignoreThinking(false),
+	  m_isChanged(false)
+{
+	setName("HubEngine");
+}
+
+QString HubEngine::protocol() const
+{
+	return "hub";
+}
+
+Chess::DraughtsBoard* HubEngine::draughtsBoard()
+{
+	// An engine that speaks Hub has no other variants than these
+	const auto draughts = dynamic_cast<Chess::DraughtsBoard*>(board());
+	Q_ASSERT(draughts != nullptr);
+	return draughts;
+}
+
+bool HubEngine::sendPing()
+{
+	write("ping");
+	return true;
+}
+
+void HubEngine::sendStop()
+{
+	write("stop");
+}
+
+void HubEngine::sendQuit()
+{
+	write("quit");
+}
+
+void HubEngine::startProtocol()
+{
+	write("hub");
+}
+
+void HubEngine::startGame()
+{
+	const QString variant = draughtsBoard()->hubVariant();
+	m_ignoreThinking = false;
+
+	if (variant != m_variant || m_isChanged)
+	{
+		write("set-param name=variant value=" + variant);
+		write("init");
+		// What follows waits for the engine's answer, "ready".
+		ping(false);
+		m_variant = variant;
+		m_isChanged = false;
+	}
+	write("new-game");
+}
+
+void HubEngine::endGame(const Chess::Result& result)
+{
+	m_ignoreThinking = true;
+	if (stopThinking())
+		ping(false);
+	ChessEngine::endGame(result);
+}
+
+void HubEngine::makeMove(const Chess::Move&)
+{
+	// The whole position goes out before the engine thinks.
+}
+
+void HubEngine::startThinking()
+{
+	write("pos " + draughtsBoard()->hubPosition());
+
+	const TimeControl* tc = timeControl();
+	QString level("level");
+	if (tc->plyLimit() > 0)
+		level += QString(" depth=%1").arg(tc->plyLimit());
+	if (tc->nodeLimit() > 0)
+		level += QString(" nodes=%1").arg(tc->nodeLimit());
+	if (tc->isInfinite())
+	{
+		if (tc->plyLimit() == 0 && tc->nodeLimit() == 0)
+			level += " infinite";
+	}
+	else if (tc->timePerMove() > 0)
+		level += " move-time=" + seconds(tc->timeLeft());
+	else
+	{
+		if (tc->movesLeft() > 0)
+			level += QString(" moves=%1").arg(tc->movesLeft());
+		level += " time=" + seconds(tc->timeLeft());
+		if (tc->timeIncrement() > 0)
+			level += " inc=" + seconds(tc->timeIncrement());
+	}
+	write(level);
+	write("go think");
+}
+
+void HubEngine::sendOption(const QString& name, const QVariant& value)
+{
+	m_isChanged = true;
+	write(QString("set-param name=%1 value=%2").arg(name, quoted(value.toString())));
+}
+
+void HubEngine::parseParameter(const QMap<QString, QString>& args)
+{
+	const QString name = args.value("name");
+	const QString value = args.value("value");
+	const QString type = args.value("type");
+	const QStringList values = args.value("values").split(' ', Qt::SkipEmptyParts);
+
+	if (name == "variant")
+	{
+		for (const QString& v : values)
+		{
+			if (variantNames().contains(v))
+				addVariant(variantNames().value(v));
+		}
+		return;
+	}
+	if (type == "int")
+		addOption(new EngineSpinOption(name, value.toInt(), value.toInt(),
+					       args.value("min", QString::number(INT_MIN)).toInt(),
+					       args.value("max", QString::number(INT_MAX)).toInt()));
+	else if (type == "bool")
+		addOption(new EngineCheckOption(name, value == "true", value == "true"));
+	else if (type == "enum")
+		addOption(new EngineComboOption(name, value, value, values));
+	else
+		addOption(new EngineTextOption(name, value, value));
+}
+
+void HubEngine::parseInfo(const QMap<QString, QString>& args)
+{
+	if (m_ignoreThinking || state() != Thinking || args.value("pv").isEmpty())
+		return;
+
+	MoveEvaluation eval;
+	eval.setDepth(args.value("depth").toInt());
+	eval.setScore(qRound(args.value("score").toDouble() * 100));
+	eval.setTime(qRound(args.value("time").toDouble() * 1000));
+	eval.setNodeCount(args.value("nodes").toULongLong());
+	eval.setPv(args.value("pv"));
+	m_eval = eval;
+	emit thinking(m_eval);
+}
+
+void HubEngine::parseDone(const QMap<QString, QString>& args)
+{
+	if (state() != Thinking || m_ignoreThinking)
+	{
+		pong();
+		return;
+	}
+	QString text = args.value("move");
+	// Some engines write 07-12 for 7-12.
+	static const QRegularExpression leadingZeros("(?<![0-9])0+(?=[0-9])");
+	text.remove(leadingZeros);
+	const Chess::Move move = board()->moveFromString(text);
+	if (move.isNull())
+	{
+		forfeit(Chess::Result::IllegalMove, text);
+		return;
+	}
+	emitMove(move);
+}
+
+void HubEngine::parseLine(const QString& line)
+{
+	QMap<QString, QString> args;
+	const QString command = split(line, args);
+
+	if (command == "id")
+	{
+		if (name() == "HubEngine" && !args.value("name").isEmpty())
+			setName((args.value("name") + ' ' + args.value("version")).trimmed());
+	}
+	else if (command == "param")
+		parseParameter(args);
+	else if (command == "wait")
+	{
+		if (state() != Starting)
+			return;
+		if (variants().isEmpty())
+			addVariant("international");
+		onProtocolStart();
+		emit ready();
+	}
+	else if (command == "ready" || command == "pong")
+		pong();
+	else if (command == "info")
+		parseInfo(args);
+	else if (command == "done")
+		parseDone(args);
+	else if (command == "error")
+		qWarning("Error from %s: %s", qUtf8Printable(name()), qUtf8Printable(args.value("message")));
+}

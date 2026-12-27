@@ -206,6 +206,17 @@
       <dd>Standard Chess (default)</dd>
     </dl>
     </div>
+    <p class="Pp">The draughts variants are
+        <code class="Cm">international</code>, <code class="Cm">killer</code>,
+        <code class="Cm">breakthrough</code>, <code class="Cm">frisian</code>,
+        <code class="Cm">losing</code>, <code class="Cm">checkers</code>,
+        <code class="Cm">suicidecheckers</code>,
+        <code class="Cm">kingscourt</code>, <code class="Cm">italian</code>,
+        <code class="Cm">pool</code>, <code class="Cm">spanish</code>,
+        <code class="Cm">russian</code>, <code class="Cm">brazilian</code>,
+        <code class="Cm">czech</code> and <code class="Cm">thai</code>. Their
+        rules are in the library <span class="Pa">ludi_dref</span>, which has to
+        be in the folder of the program.</p>
   </dd>
   <dt id="concurrency"><a class="permalink" href="#concurrency"><code class="Fl">-concurrency</code></a>
     <var class="Ar">n</var></dt>
@@ -297,12 +308,12 @@
     <p class="Pp">The match is stopped if either H0 or H1 is accepted or if the
         maximum number of games set by <code class="Fl">-rounds</code> and / or
         <code class="Fl">-games</code> is reached.</p>
-    <p class="Pp">If <var class="Ar">value</var> is <code class="Cm">true</code>,
-        the test finds out which of P1 and P2 is stronger, if any. H2 is then
-        that P2 is stronger than P1, and H0 that neither of them is.
-        <var class="Ar">&#x03B1;</var> is divided between the two directions, and
-        <var class="Ar">E0</var> can't be negative. The default value is
-        <code class="Cm">false</code>.</p>
+    <p class="Pp">If <var class="Ar">value</var> is
+        <code class="Cm">true</code>, the test finds out which of P1 and P2 is
+        stronger, if any. H2 is then that P2 is stronger than P1, and H0 that
+        neither of them is. <var class="Ar">&#x03B1;</var> is divided between
+        the two directions, and <var class="Ar">E0</var> can't be negative. The
+        default value is <code class="Cm">false</code>.</p>
   </dd>
   <dt id="ratinginterval"><a class="permalink" href="#ratinginterval"><code class="Fl">-ratinginterval</code></a>
     <var class="Ar">n</var></dt>
@@ -415,8 +426,8 @@
   <dt id="stderr"><a class="permalink" href="#stderr"><code class="Ic">stderr</code></a>=<var class="Ar">arg</var></dt>
   <dd>Redirect standard error output to file <var class="Ar">arg</var>.</dd>
   <dt id="proto"><a class="permalink" href="#proto"><code class="Ic">proto</code></a>=[<code class="Cm">uci</code>
-    | <code class="Cm">xboard</code>]</dt>
-  <dd>Set the chess protocol.</dd>
+    | <code class="Cm">xboard</code> | <code class="Cm">hub</code>]</dt>
+  <dd>Set the protocol. Draughts engines speak <code class="Cm">hub</code>.</dd>
   <dt id="tc"><a class="permalink" href="#tc"><code class="Ic">tc</code></a>=[<var class="Ar">tcformat</var>
     | <code class="Cm">inf</code>]</dt>
   <dd>Set the time control. The format is moves/time+increment, where

@@ -36,6 +36,7 @@ add_library(lib STATIC
 	projects/lib/src/board/boardfactory.cpp
 	projects/lib/src/board/draughtsboard.cpp
 	projects/lib/src/board/draughtsreferee.cpp
+	projects/lib/src/hubengine.cpp
 	projects/lib/src/board/twokingseachboard.cpp
 	projects/lib/src/board/placementboard.cpp
 	projects/lib/src/board/oukboard.cpp

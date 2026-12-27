@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is
   stronger, if any
+- Draughts and checkers, in 15 variants, with the library `ludi_dref`. Without it
+  nothing changes
+- The Hub protocol for draughts engines, `proto=hub`
+- Reading and writing PDN games, and draughts positions in EPD files
 
 ## [1.5.1](https://github.com/cutechess/cutechess/releases/tag/v1.5.1) - 2026-06-14
 

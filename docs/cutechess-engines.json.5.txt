@@ -104,8 +104,8 @@ ENGINE CONFIGURATION
      command : string
 	     The engine command.
 
-     protocol : "uci" | "xboard"
-	     The chess engine protocol used by this engine.
+     protocol : "uci" | "xboard" | "hub"
+	     The protocol used by this engine.
 
      Other available options for an engine configuration are:
 

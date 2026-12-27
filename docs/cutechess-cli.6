@@ -186,6 +186,27 @@ Symmetrized Wild 9
 .It standard
 Standard Chess (default)
 .El
+.Pp
+The draughts variants are
+.Cm international ,
+.Cm killer ,
+.Cm breakthrough ,
+.Cm frisian ,
+.Cm losing ,
+.Cm checkers ,
+.Cm suicidecheckers ,
+.Cm kingscourt ,
+.Cm italian ,
+.Cm pool ,
+.Cm spanish ,
+.Cm russian ,
+.Cm brazilian ,
+.Cm czech
+and
+.Cm thai .
+Their rules are in the library
+.Pa ludi_dref ,
+which has to be in the folder of the program.
 .It Fl concurrency Ar n
 Set the maximum number of concurrent games to
 .Ar n .
@@ -442,8 +463,10 @@ Set the working directory to
 .It Ic stderr Ns = Ns Ar arg
 Redirect standard error output to file
 .Ar arg .
-.It Ic proto Ns = Ns Bq Cm uci | Cm xboard
-Set the chess protocol.
+.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub
+Set the protocol.
+Draughts engines speak
+.Cm hub .
 .It Ic tc Ns = Ns Bq Ar tcformat | Cm inf
 Set the time control.
 The format is moves/time+increment,
