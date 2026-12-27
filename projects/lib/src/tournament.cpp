@@ -1107,15 +1107,31 @@ QString Tournament::results() const
 	||  sprtStatus.lBound != 0.0
 	||  sprtStatus.uBound != 0.0)
 	{
-		QString sprtStr = QString("SPRT: llr %1 (%2%), lbound %3, ubound %4")
+		QString sprtStr = QString("SPRT: llr %1 (%2%), ")
 			.arg(sprtStatus.llr, 0, 'g', 3)
-			.arg(sprtStatus.llr / sprtStatus.uBound * 100, 0, 'f', 1)
+			.arg(sprtStatus.llr / sprtStatus.uBound * 100, 0, 'f', 1);
+		if (sprt()->isTwoSided())
+			sprtStr += QString("llr2 %1 (%2%), ")
+				.arg(sprtStatus.llr2, 0, 'g', 3)
+				.arg(sprtStatus.llr2 / sprtStatus.uBound * 100, 0, 'f', 1);
+		sprtStr += QString("lbound %1, ubound %2")
 			.arg(sprtStatus.lBound, 0, 'g', 3)
 			.arg(sprtStatus.uBound, 0, 'g', 3);
 		if (sprtStatus.result == Sprt::AcceptH0)
 			sprtStr.append(" - H0 was accepted");
 		else if (sprtStatus.result == Sprt::AcceptH1)
 			sprtStr.append(" - H1 was accepted");
+		else if (sprtStatus.result == Sprt::AcceptH2)
+			sprtStr.append(" - H2 was accepted");
+		if (sprt()->isTwoSided())
+		{
+			if (sprtStatus.result == Sprt::AcceptH0)
+				sprtStr.append(": neither player is stronger");
+			else if (sprtStatus.result == Sprt::AcceptH1)
+				sprtStr.append(QString(": %1 is stronger").arg(playerAt(0).name()));
+			else if (sprtStatus.result == Sprt::AcceptH2)
+				sprtStr.append(QString(": %1 is stronger").arg(playerAt(1).name()));
+		}
 
 		ret += "\n" + sprtStr;
 	}

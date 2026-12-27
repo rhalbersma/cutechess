@@ -123,7 +123,7 @@ Options:
   -rounds N		Multiply the number of rounds to play by N.
 			For two-player tournaments this option should be used
 			to set the total number of games to play.
-  -sprt elo0=ELO0 elo1=ELO1 alpha=ALPHA beta=BETA
+  -sprt elo0=ELO0 elo1=ELO1 alpha=ALPHA beta=BETA [twosided=VALUE]
 			Use a Sequential Probability Ratio Test as a termination
 			criterion for the match. This option should only be used
 			in matches between two players to test if engine A is
@@ -135,6 +135,11 @@ Options:
 			[ELO0, ELO1] are ALPHA and BETA. The match is stopped if
 			either H0 or H1 is accepted or if the maximum number of
 			games set by '-rounds' and/or '-games' is reached.
+			If VALUE is 'true', the test finds out which of A and B
+			is stronger, if any. H2 is then that B is stronger than
+			A, and H0 that neither of them is. ALPHA is divided
+			between the two directions, and ELO0 can't be negative.
+			The default value is 'false'.
   -ratinginterval N	Set the interval for printing the ratings to N games.
   -outcomeinterval N	Set the interval for printing outcomes to N games.
   -debug		Display all engine input and output

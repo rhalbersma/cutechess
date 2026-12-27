@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is
+  stronger, if any
+
 ### Fixed
 
 ### Changed

@@ -137,7 +137,10 @@ Sprt::Sprt()
 	  m_beta(0),
 	  m_wins(0),
 	  m_losses(0),
-	  m_draws(0)
+	  m_draws(0),
+	  m_twoSided(false),
+	  m_decision(Continue),
+	  m_decision2(Continue)
 {
 }
 
@@ -146,32 +149,31 @@ bool Sprt::isNull() const
 	return m_elo0 == 0 && m_elo1 == 0 && m_alpha == 0 && m_beta == 0;
 }
 
-void Sprt::initialize(double elo0, double elo1,
-		      double alpha, double beta)
+bool Sprt::isTwoSided() const
 {
+	return m_twoSided;
+}
+
+void Sprt::initialize(double elo0, double elo1,
+		      double alpha, double beta,
+		      bool twoSided)
+{
+	Q_ASSERT(!twoSided || (0.0 <= elo0 && elo0 < elo1));
+
 	m_elo0 = elo0;
 	m_elo1 = elo1;
 	m_alpha = alpha;
 	m_beta = beta;
+	m_twoSided = twoSided;
 }
 
-Sprt::Status Sprt::status() const
+double Sprt::llr(int winCount, int lossCount) const
 {
-	Status status = {
-		Continue,
-		0.0,
-		0.0,
-		0.0
-	};
-
-	if (m_wins < 0 || m_losses < 0 || m_draws < 0)
-		return status;
-
 	// We add half a point to each class to regularize the model parameters.
 	// This corresponds to a Dirichlet(0.5, 0.5, 0.5) prior distribution,
 	// which is a Jeffreys' prior for the trinomial distribution:
-	const double wins = m_wins + 0.5;
-	const double losses = m_losses + 0.5;
+	const double wins = winCount + 0.5;
+	const double losses = lossCount + 0.5;
 	const double draws = m_draws + 0.5;
 
 	// Estimate draw_elo out of sample
@@ -185,17 +187,65 @@ Sprt::Status Sprt::status() const
 	const SprtProbability p0(b0), p1(b1);
 
 	// Log-Likelyhood Ratio
-	status.llr = wins * std::log(p1.pWin() / p0.pWin()) +
-		     losses * std::log(p1.pLoss() / p0.pLoss()) +
-		     draws * std::log(p1.pDraw() / p0.pDraw());
+	return wins * std::log(p1.pWin() / p0.pWin()) +
+	       losses * std::log(p1.pLoss() / p0.pLoss()) +
+	       draws * std::log(p1.pDraw() / p0.pDraw());
+}
 
-	// Bounds based on error levels of the test
-	status.lBound = std::log(m_beta / (1.0 - m_alpha));
-	status.uBound = std::log((1.0 - m_beta) / m_alpha);
+// Bounds based on error levels of the test. The two directions of a two-sided
+// test share alpha, because either of them can find a difference that isn't
+// there. They don't share beta, because a real difference is in one direction.
+double Sprt::lowerBound() const
+{
+	const double alpha = m_twoSided ? m_alpha / 2.0 : m_alpha;
+	return std::log(m_beta / (1.0 - alpha));
+}
 
-	if (status.llr >= status.uBound)
+double Sprt::upperBound() const
+{
+	const double alpha = m_twoSided ? m_alpha / 2.0 : m_alpha;
+	return std::log((1.0 - m_beta) / alpha);
+}
+
+Sprt::Result Sprt::decision(double llr) const
+{
+	if (llr >= upperBound())
+		return AcceptH1;
+	if (llr <= lowerBound())
+		return AcceptH0;
+	return Continue;
+}
+
+Sprt::Status Sprt::status() const
+{
+	Status status = {
+		Continue,
+		0.0,
+		0.0,
+		0.0,
+		0.0
+	};
+
+	if (m_wins < 0 || m_losses < 0 || m_draws < 0)
+		return status;
+
+	status.llr = llr(m_wins, m_losses);
+	status.lBound = lowerBound();
+	status.uBound = upperBound();
+
+	if (!m_twoSided)
+	{
+		status.result = decision(status.llr);
+		return status;
+	}
+
+	status.llr2 = llr(m_losses, m_wins);
+
+	if (m_decision == AcceptH1)
 		status.result = AcceptH1;
-	else if (status.llr <= status.lBound)
+	else if (m_decision2 == AcceptH1)
+		status.result = AcceptH2;
+	else if (m_decision == AcceptH0 && m_decision2 == AcceptH0)
 		status.result = AcceptH0;
 
 	return status;
@@ -209,4 +259,12 @@ void Sprt::addGameResult(GameResult result)
 		m_draws++;
 	else if (result == Loss)
 		m_losses++;
+
+	if (!m_twoSided || status().result != Continue)
+		return;
+
+	if (m_decision == Continue)
+		m_decision = decision(llr(m_wins, m_losses));
+	if (m_decision2 == Continue)
+		m_decision2 = decision(llr(m_losses, m_wins));
 }
