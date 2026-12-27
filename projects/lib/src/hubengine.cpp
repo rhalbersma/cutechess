@@ -131,8 +131,13 @@ TimeManager::Plan HubEngine::planTime()
 	const TimeManager::Plan plan = m_timeManager.plan({ tc->timeLeft(), tc->timeIncrement(), tc->movesLeft(),
 							    otherTime, board()->plyCount() });
 	// Not at the maximum of the plan: in a fast game that comes before some
-	// engines have found any move.
-	m_limitTimer->start(plan.limit);
+	// engines have found any move. For the same reason an engine that gets
+	// very little time isn't stopped at all, as it won't take long.
+	const int minimumLimit = 20;
+	if (plan.limit >= minimumLimit)
+		m_limitTimer->start(plan.limit);
+	else
+		m_limitTimer->stop();
 	return plan;
 }
 
