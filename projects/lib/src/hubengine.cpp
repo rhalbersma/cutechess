@@ -187,7 +187,8 @@ void HubEngine::startThinking()
 	{
 		if (tc->movesLeft() > 0)
 			level += QString(" moves=%1").arg(tc->movesLeft());
-		level += " time=" + seconds(tc->timeLeft());
+		// The engine adds the increment for this move itself.
+		level += " time=" + seconds(tc->timeLeft() - tc->timeIncrement());
 		if (tc->timeIncrement() > 0)
 			level += " inc=" + seconds(tc->timeIncrement());
 	}
