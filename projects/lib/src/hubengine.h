@@ -62,7 +62,10 @@ class LIB_EXPORT HubEngine : public ChessEngine
 		 * knows the whole clock and has to take care of itself.
 		 */
 		virtual int defaultMoveOverhead() const;
-		/*! Divides the time on the clock, as Stockfish would. */
+		/*!
+		 * Divides the time on the clock, as Stockfish would, and has
+		 * the engine told to move when it reaches the limit.
+		 */
 		TimeManager::Plan planTime();
 
 	private slots:

@@ -91,7 +91,5 @@ int CbEngine::defaultMoveOverhead() const
 
 QString CbEngine::clockArguments()
 {
-	// The bridge passes this on to engines that don't know of the clock
-	return HubEngine::clockArguments()
-	       + QString(" average=%1").arg(planTime().optimum / 1000.0, 0, 'f', 3);
+	return QString(" average=%1").arg(planTime().optimum / 1000.0, 0, 'f', 3);
 }

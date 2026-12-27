@@ -24,9 +24,10 @@
 /*!
  * \brief An engine for CheckerBoard, behind a program that translates.
  *
- * The program, cb_bridge, speaks Hub. An engine for CheckerBoard either gets
- * the time for a move, or divides the time on the clock itself, but keeps
- * nothing back for what a move costs besides. So the time is divided here.
+ * The program, cb_bridge, speaks Hub. What an engine for CheckerBoard gets is
+ * the time for a move. Some can know of the clock too, but they don't divide
+ * it well in a fast game, and others crash. So the time is divided here, and
+ * the engine never knows of the clock.
  */
 class LIB_EXPORT CbEngine : public HubEngine
 {

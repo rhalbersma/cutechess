@@ -128,8 +128,12 @@ TimeManager::Plan HubEngine::planTime()
 	const TimeControl* tc = timeControl();
 	const TimeControl* other = opponent()->timeControl();
 	const int otherTime = other->isInfinite() ? tc->timeLeft() : other->timeLeft();
-	return m_timeManager.plan({ tc->timeLeft(), tc->timeIncrement(), tc->movesLeft(),
-				    otherTime, board()->plyCount() });
+	const TimeManager::Plan plan = m_timeManager.plan({ tc->timeLeft(), tc->timeIncrement(), tc->movesLeft(),
+							    otherTime, board()->plyCount() });
+	// Not at the maximum of the plan: in a fast game that comes before some
+	// engines have found any move.
+	m_limitTimer->start(plan.limit);
+	return plan;
 }
 
 void HubEngine::onTimeLimit()
@@ -231,15 +235,7 @@ void HubEngine::startThinking()
 QString HubEngine::clockArguments()
 {
 	const TimeControl* tc = timeControl();
-	int timeLeft = tc->timeLeft();
-	if (m_moveOverhead > 0)
-	{
-		const TimeManager::Plan plan = planTime();
-		timeLeft = plan.timeLeft;
-		// Not at the maximum of the plan: in a fast game that comes
-		// before some engines have found any move.
-		m_limitTimer->start(plan.limit);
-	}
+	const int timeLeft = m_moveOverhead > 0 ? planTime().timeLeft : tc->timeLeft();
 	QString args;
 	if (tc->movesLeft() > 0)
 		args += QString(" moves=%1").arg(tc->movesLeft());
