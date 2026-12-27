@@ -17,6 +17,7 @@
 */
 
 #include "sprt.h"
+#include "normalizedelo.h"
 #include <cmath>
 #include <QtGlobal>
 
@@ -137,7 +138,10 @@ Sprt::Sprt()
 	  m_beta(0),
 	  m_wins(0),
 	  m_losses(0),
-	  m_draws(0)
+	  m_draws(0),
+	  m_pairs(5, 0),
+	  m_model(BayesianModel),
+	  m_overPairs(false)
 {
 }
 
@@ -146,27 +150,27 @@ bool Sprt::isNull() const
 	return m_elo0 == 0 && m_elo1 == 0 && m_alpha == 0 && m_beta == 0;
 }
 
-void Sprt::initialize(double elo0, double elo1,
-		      double alpha, double beta)
+bool Sprt::isOverPairs() const
 {
+	return m_overPairs;
+}
+
+void Sprt::initialize(double elo0, double elo1,
+		      double alpha, double beta,
+		      Model model, bool pairs)
+{
+	Q_ASSERT(!pairs || model == NormalizedModel);
+
 	m_elo0 = elo0;
 	m_elo1 = elo1;
 	m_alpha = alpha;
 	m_beta = beta;
+	m_model = model;
+	m_overPairs = pairs;
 }
 
-Sprt::Status Sprt::status() const
+double Sprt::bayesianLlr() const
 {
-	Status status = {
-		Continue,
-		0.0,
-		0.0,
-		0.0
-	};
-
-	if (m_wins < 0 || m_losses < 0 || m_draws < 0)
-		return status;
-
 	// We add half a point to each class to regularize the model parameters.
 	// This corresponds to a Dirichlet(0.5, 0.5, 0.5) prior distribution,
 	// which is a Jeffreys' prior for the trinomial distribution:
@@ -185,9 +189,30 @@ Sprt::Status Sprt::status() const
 	const SprtProbability p0(b0), p1(b1);
 
 	// Log-Likelyhood Ratio
-	status.llr = wins * std::log(p1.pWin() / p0.pWin()) +
-		     losses * std::log(p1.pLoss() / p0.pLoss()) +
-		     draws * std::log(p1.pDraw() / p0.pDraw());
+	return wins * std::log(p1.pWin() / p0.pWin()) +
+	       losses * std::log(p1.pLoss() / p0.pLoss()) +
+	       draws * std::log(p1.pDraw() / p0.pDraw());
+}
+
+double Sprt::normalizedLlr() const
+{
+	const NormalizedElo elo(m_overPairs ? m_pairs : QVector<int>{ m_losses, m_draws, m_wins });
+	return elo.llr(m_elo0, m_elo1);
+}
+
+Sprt::Status Sprt::status() const
+{
+	Status status = {
+		Continue,
+		0.0,
+		0.0,
+		0.0
+	};
+
+	if (m_wins < 0 || m_losses < 0 || m_draws < 0)
+		return status;
+
+	status.llr = m_model == NormalizedModel ? normalizedLlr() : bayesianLlr();
 
 	// Bounds based on error levels of the test
 	status.lBound = std::log(m_beta / (1.0 - m_alpha));
@@ -209,4 +234,22 @@ void Sprt::addGameResult(GameResult result)
 		m_draws++;
 	else if (result == Loss)
 		m_losses++;
+}
+
+void Sprt::addPairResult(GameResult first, GameResult second)
+{
+	Q_ASSERT(m_overPairs);
+
+	if (first == NoResult || second == NoResult)
+		return;
+
+	int points = 0;
+	for (GameResult result : { first, second })
+	{
+		if (result == Win)
+			points += 2;
+		else if (result == Draw)
+			points += 1;
+	}
+	m_pairs[points]++;
 }

@@ -144,6 +144,7 @@ add_library(lib STATIC
 	projects/lib/src/uciengine.cpp
 	projects/lib/src/enginecheckoption.cpp
 	projects/lib/src/sprt.cpp
+	projects/lib/src/normalizedelo.cpp
 	projects/lib/src/chessengine.cpp
 	projects/lib/src/polyglotbook.cpp
 	projects/lib/src/enginebuilder.cpp

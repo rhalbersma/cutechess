@@ -19,6 +19,8 @@
 #ifndef SPRT_H
 #define SPRT_H
 
+#include <QVector>
+
 /*!
  * \brief A Sequential Probability Ratio Test
  *
@@ -38,6 +40,13 @@ class LIB_EXPORT Sprt
 			Continue,	//!< Continue monitoring
 			AcceptH0,	//!< Accept null hypothesis H0
 			AcceptH1	//!< Accept alternative hypothesis H1
+		};
+
+		/*! What the Elo differences of the test stand for. */
+		enum Model
+		{
+			BayesianModel,	//!< Elo, from the BayesElo model of a game
+			NormalizedModel	//!< Normalized Elo
 		};
 
 		/*! The result of a chess game. */
@@ -66,6 +75,8 @@ class LIB_EXPORT Sprt
 		 * returns false.
 		 */
 		bool isNull() const;
+		/*! Returns true if the test is over pairs of games. */
+		bool isOverPairs() const;
 
 		/*!
 		 * Initializes the SPRT.
@@ -75,9 +86,17 @@ class LIB_EXPORT Sprt
 		 *
 		 * \a alpha is the maximum probability for a type I error and
 		 * \a beta for a type II error outside interval [elo0, elo1].
+		 *
+		 * If \a pairs is true, the test is over pairs of games with
+		 * the same opening and reversed colors instead of over single
+		 * games. That needs NormalizedModel as the \a model.
+		 *
+		 * \sa NormalizedElo
 		 */
 		void initialize(double elo0, double elo1,
-				double alpha, double beta);
+				double alpha, double beta,
+				Model model = BayesianModel,
+				bool pairs = false);
 		/*! Returns the current status of the test. */
 		Status status() const;
 		/*!
@@ -87,8 +106,17 @@ class LIB_EXPORT Sprt
 		 * check if H0 or H1 can be accepted.
 		 */
 		void addGameResult(GameResult result);
+		/*!
+		 * Updates a test over pairs with the results of two games.
+		 *
+		 * A pair doesn't count if one of its games has no result.
+		 */
+		void addPairResult(GameResult first, GameResult second);
 
 	private:
+		double bayesianLlr() const;
+		double normalizedLlr() const;
+
 		double m_elo0;
 		double m_elo1;
 		double m_alpha;
@@ -96,6 +124,10 @@ class LIB_EXPORT Sprt
 		int m_wins;
 		int m_losses;
 		int m_draws;
+		// Pairs by the first player's score in half points
+		QVector<int> m_pairs;
+		Model m_model;
+		bool m_overPairs;
 };
 
 #endif // SPRT_H
