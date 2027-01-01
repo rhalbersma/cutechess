@@ -126,6 +126,24 @@
 		}
 	},
 	{
+		"id": "run-fryske",
+		"version": "0.2",
+		"platform": "windows",
+		"website": "https://damforum.nl/viewtopic.php?p=153836#p153836",
+		"variants": ["frisian"],
+		"url": "https://drive.usercontent.google.com/download?id=1QLXdkXogqkOUTeDOjL7yZNJd23YB1u0u&export=download&confirm=t",
+		"sha256": "cf8bc6680c950d0a6ac8a55e6655ae6e046d856078070140523685de60d7ad49",
+		"kind": "archive",
+		"needs": "a processor with AVX2",
+		"engine": {
+			"name": "Run Fryske 0.2",
+			"command": "runFryske-0.2/runFryske.exe",
+			"workingDirectory": "runFryske-0.2",
+			"protocol": "hub",
+			"arguments": ["hub"]
+		}
+	},
+	{
 		"id": "dam",
 		"version": "2.2",
 		"platform": "windows",

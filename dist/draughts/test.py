@@ -56,6 +56,10 @@ def hub():
     match(12 if windows else 2, "-engine", "conf=Scan 3.1", "-engine", "conf=AnaDam 2026-12-29", *others,
           "-each", "tc=3+0.1", "-variant", "international", "-maxmoves", 30, "-games", 2, "-repeat",
           "-openings", "file=ballots/international/3-move.epd", "format=epd", "order=random")
+    if windows:
+        install("run-fryske")
+        match(2, "-engine", "conf=Run Fryske 0.2", "-engine", "conf=Scan 3.1", "-each", "tc=3+0.1",
+              "-variant", "frisian", "-maxmoves", 30, "-games", 2)
 
 
 def checkerboard():
