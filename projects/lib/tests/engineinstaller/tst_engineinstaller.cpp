@@ -33,6 +33,7 @@ class tst_EngineInstaller: public QObject
 		void cleanup();
 
 		void installsAnEngine();
+		void installsWhatAnEngineUses();
 		void keepsWhatIsConfigured();
 		void leavesABrokenConfigurationAlone();
 		void refusesAnotherDownload();
@@ -125,6 +126,27 @@ void tst_EngineInstaller::installsAnEngine()
 	QVERIFY(QFile::remove(path("toy.dll")));
 	QVERIFY(installer.install("toy"));
 	QCOMPARE(configured().size(), 1);
+}
+
+void tst_EngineInstaller::installsWhatAnEngineUses()
+{
+	writeCatalog();
+	QString toy = read("catalog.json").mid(1).chopped(1);
+	const QString car = QString(toy).replace("\"toy\"", "\"car\"").replace("Toy", "Car").replace("toy.dll", "car.dll");
+	write("car.dll", s_engine);
+	write("catalog.json", "[" + toy.chopped(1) + ", \"uses\": {\"car.dll\": \"car\"}}, " + car + "]");
+
+	EngineInstaller installer(path("engines.json"));
+	QVERIFY2(installer.loadCatalog(path("catalog.json")), qUtf8Printable(installer.errorString()));
+	QVERIFY2(installer.install("toy"), qUtf8Printable(installer.errorString()));
+	QCOMPARE(installer.engineName(), QString("Toy 1.0"));
+	QCOMPARE(read("engines/toy-1.0/car.dll"), s_engine);
+	QCOMPARE(configured().size(), 2);
+
+	// Also for an engine that was there without it
+	QVERIFY(QFile::remove(path("engines/toy-1.0/car.dll")));
+	QVERIFY(installer.install("toy"));
+	QCOMPARE(read("engines/toy-1.0/car.dll"), s_engine);
 }
 
 void tst_EngineInstaller::keepsWhatIsConfigured()
@@ -225,6 +247,11 @@ void tst_EngineInstaller::readsTheCatalogOfThisProgram()
 			ids << entry.id;
 			QCOMPARE(entry.sha256.size(), 64);
 			QVERIFY(!entry.website.isEmpty());
+		}
+		for (const auto& entry : installer.entries())
+		{
+			for (const QVariant& owner : entry.uses)
+				QVERIFY(ids.contains(owner.toString()));
 		}
 		QCOMPARE(ids.removeDuplicates(), 0);
 	}

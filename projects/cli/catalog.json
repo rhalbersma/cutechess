@@ -190,7 +190,8 @@
 			"name": "GuiNN 2.4",
 			"command": "guiNN_2.4_avx.dll",
 			"protocol": "cb"
-		}
+		},
+		"uses": {"egdb64.dll": "kingsrow"}
 	},
 	{
 		"id": "darkhorse",
@@ -206,6 +207,7 @@
 			"name": "Dark Horse 1.2",
 			"command": "DarkHorse-1.2-avx2.dll",
 			"protocol": "cb"
-		}
+		},
+		"uses": {"egdb64.dll": "kingsrow"}
 	}
 ]

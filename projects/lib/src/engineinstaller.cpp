@@ -27,6 +27,7 @@
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QUrl>
+#include <algorithm>
 #include "jsonparser.h"
 #include "jsonserializer.h"
 
@@ -124,7 +125,8 @@ bool EngineInstaller::loadCatalog(const QString& fileName, const QString& platfo
 			map["url"].toString(),
 			map["sha256"].toString().toLower(),
 			map["kind"].toString(),
-			map["engine"].toMap()
+			map["engine"].toMap(),
+			map["uses"].toMap()
 		};
 		// The first two become the name of a folder.
 		const QString folder = entry.id + entry.version;
@@ -269,7 +271,6 @@ bool EngineInstaller::install(const QString& id)
 
 	const QDir folder(QDir(m_folder).filePath(entry->id + "-" + entry->version));
 	QVariantMap engine = entry->engine;
-	m_engineName = engine["name"].toString();
 
 	const QString command = folder.filePath(engine["command"].toString());
 	if (!QFile::exists(command))
@@ -288,6 +289,22 @@ bool EngineInstaller::install(const QString& id)
 		if (!QFile::exists(command))
 			return fail(tr("%1 has no file %2").arg(entry->url, engine["command"].toString()));
 	}
+
+	for (auto it = entry->uses.cbegin(); it != entry->uses.cend(); ++it)
+	{
+		if (QFile::exists(folder.filePath(it.key())))
+			continue;
+		if (!install(it.value().toString()))
+			return false;
+		const auto owner = std::find_if(m_entries.cbegin(), m_entries.cend(), [&](const Entry& e)
+		{
+			return e.id == it.value().toString();
+		});
+		const QDir other(QDir(m_folder).filePath(owner->id + "-" + owner->version));
+		if (!QFile::copy(other.filePath(it.key()), folder.filePath(it.key())))
+			return fail(tr("%1 has no file %2").arg(QDir::toNativeSeparators(other.path()), it.key()));
+	}
+	m_engineName = engine["name"].toString();
 
 	engine["command"] = QDir::toNativeSeparators(command);
 	if (engine.contains("workingDirectory"))

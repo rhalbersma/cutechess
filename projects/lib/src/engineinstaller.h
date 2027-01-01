@@ -55,6 +55,11 @@ class LIB_EXPORT EngineInstaller
 			 */
 			QString kind;
 			QVariantMap engine;	//!< For the configuration file.
+			/*!
+			 * Files that the download lacks, each with the id of
+			 * the engine that has it, which is installed too.
+			 */
+			QVariantMap uses;
 		};
 
 		/*!

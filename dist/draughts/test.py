@@ -12,6 +12,7 @@ of 32 bits for CheckerBoard.
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -64,6 +65,16 @@ def checkerboard():
     match(12, *engines, "-each", "tc=3+0.1", "option.hashsize=64", "-variant", "checkers", "-maxmoves", 30,
           "-games", 2, "-repeat", "-openings", "file=ballots/checkers/3-move.epd", "format=epd", "order=random")
 
+    # An engine that doesn't start says why.
+    alone = package / "alone"
+    alone.mkdir(exist_ok=True)
+    shutil.copy(next(package.glob("engines/darkhorse-*/DarkHorse*.dll")), alone / "alone.dll")
+    output = run("-engine", "name=Alone", "proto=cb", "cmd=alone/alone.dll", "-engine", "conf=Cake 1.89f",
+                 "-each", "tc=3+0.1", "-variant", "checkers", "-debug")
+    print(output, flush=True)
+    if "cannot load" not in output.split("Could not initialize")[-1]:
+        sys.exit("an engine that cannot be loaded doesn't say so")
+
     # Of 32 bits, which takes the other bridge
     match(2, "-engine", "name=Ludi", "proto=cb", f"cmd={tools / 'ludi_checkers.dll'}", "-engine", "conf=GuiNN 2.4",
           "-each", "tc=3+0.1", "-variant", "checkers", "-maxmoves", 30, "-games", 2)
@@ -106,9 +117,12 @@ def dam():
 
 
 print(run("-version"))
-hub()
-if windows:
-    checkerboard()
-    dam()
-damexchange()
-print("\nall is well")
+# Each of them, so that one run shows all that is wrong
+failures = []
+for part in (hub, *((checkerboard, dam) if windows else ()), damexchange):
+    try:
+        part()
+    except (SystemExit, Exception) as failure:
+        failures.append(f"{part.__name__}: {failure!r}")
+        print("FAILED", failures[-1], flush=True)
+sys.exit("\n".join(failures) or print("\nall is well"))

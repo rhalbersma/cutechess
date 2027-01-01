@@ -70,6 +70,9 @@ match.
 
 ENGINES FOR CHECKERBOARD
 
+GuiNN and Dark Horse need a file of KingsRow, egdb64.dll, so that -install also
+installs KingsRow for them.
+
 Each engine starts with its own settings, not with those that you chose in
 CheckerBoard, and it leaves those alone. So say what you want:
 
