@@ -296,7 +296,7 @@ DESCRIPTION
      stderr=arg
 	     Redirect standard error output to file arg.
 
-     proto=[uci | xboard | hub | cb]
+     proto=[uci | xboard | hub | cb | dxp]
 	     Set the protocol.	Draughts engines speak hub.
 
      tc=[tcformat | inf]

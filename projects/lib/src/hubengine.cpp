@@ -309,6 +309,13 @@ void HubEngine::parseDone(const QMap<QString, QString>& args)
 		return;
 	}
 	QString text = args.value("move");
+	// A bridge has nothing else to say when the engine behind it is gone or
+	// doesn't want to play. An error came before that.
+	if (text.isEmpty())
+	{
+		forfeit(Chess::Result::StalledConnection);
+		return;
+	}
 	// Some engines write 07-12 for 7-12.
 	static const QRegularExpression leadingZeros("(?<![0-9])0+(?=[0-9])");
 	text.remove(leadingZeros);
@@ -348,6 +355,8 @@ void HubEngine::parseLine(const QString& line)
 		parseInfo(args);
 	else if (command == "done")
 		parseDone(args);
+	else if (command == "error" && state() == Starting)
+		setError(args.value("message"));	// shown if it doesn't start
 	else if (command == "error")
 		qWarning("Error from %s: %s", qUtf8Printable(name()), qUtf8Printable(args.value("message")));
 }

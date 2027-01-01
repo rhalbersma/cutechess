@@ -443,8 +443,11 @@
   <dd>Redirect standard error output to file <var class="Ar">arg</var>.</dd>
   <dt id="proto"><a class="permalink" href="#proto"><code class="Ic">proto</code></a>=[<code class="Cm">uci</code>
     | <code class="Cm">xboard</code> | <code class="Cm">hub</code> |
-    <code class="Cm">cb</code>]</dt>
-  <dd>Set the protocol. Draughts engines speak <code class="Cm">hub</code>.</dd>
+    <code class="Cm">cb</code> | <code class="Cm">dxp</code>]</dt>
+  <dd>Set the protocol. Draughts engines speak <code class="Cm">hub</code>,
+      engines for CheckerBoard are a DLL for <code class="Cm">cb</code>, and
+      programs that wait for a DamExchange connection have
+      <code class="Cm">dxp</code>.</dd>
   <dt id="tc"><a class="permalink" href="#tc"><code class="Ic">tc</code></a>=[<var class="Ar">tcformat</var>
     | <code class="Cm">inf</code>]</dt>
   <dd>Set the time control. The format is moves/time+increment, where

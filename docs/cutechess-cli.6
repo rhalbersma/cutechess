@@ -489,10 +489,14 @@ Set the working directory to
 .It Ic stderr Ns = Ns Ar arg
 Redirect standard error output to file
 .Ar arg .
-.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub | Cm cb
+.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub | Cm cb | Cm dxp
 Set the protocol.
 Draughts engines speak
-.Cm hub .
+.Cm hub ,
+engines for CheckerBoard are a DLL for
+.Cm cb ,
+and programs that wait for a DamExchange connection have
+.Cm dxp .
 .It Ic tc Ns = Ns Bq Ar tcformat | Cm inf
 Set the time control.
 The format is moves/time+increment,

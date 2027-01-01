@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Draughts and checkers, in 15 variants, with the library `ludi_dref`. Without it
   nothing changes
 - The Hub protocol for draughts engines, `proto=hub`
+- Engines for CheckerBoard, `proto=cb`, with the DLL as the command
+- Programs that wait for a DamExchange connection, `proto=dxp`, with a host and a
+  port or a serial port as the command
+- `moveoverhead`, the time to keep back for each move of a draughts engine
 - Reading and writing PDN games, and draughts positions in EPD files
 
 ## [1.5.1](https://github.com/cutechess/cutechess/releases/tag/v1.5.1) - 2026-06-14

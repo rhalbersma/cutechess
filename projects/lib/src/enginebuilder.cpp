@@ -21,6 +21,7 @@
 #include <QDir>
 #include "engineprocess.h"
 #include "cbengine.h"
+#include "dxpengine.h"
 #include "enginefactory.h"
 
 
@@ -58,15 +59,16 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 	}
 
 	QStringList arguments = m_config.arguments();
+	const QString programs = QCoreApplication::applicationDirPath();
+	QString message;
 	if (m_config.protocol() == "cb")
+		message = CbEngine::findBridge(programs, cmd, arguments, workDir);
+	else if (m_config.protocol() == "dxp")
+		message = DxpEngine::findBridge(programs, cmd, arguments);
+	if (!message.isEmpty())
 	{
-		const QString message = CbEngine::findBridge(QCoreApplication::applicationDirPath(),
-							     cmd, arguments, workDir);
-		if (!message.isEmpty())
-		{
-			setError(error, message);
-			return nullptr;
-		}
+		setError(error, message);
+		return nullptr;
 	}
 
 	EngineProcess* process = new EngineProcess();

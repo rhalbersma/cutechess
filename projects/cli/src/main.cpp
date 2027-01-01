@@ -34,6 +34,7 @@
 #include <tournament.h>
 #include <tournamentfactory.h>
 #include <board/boardfactory.h>
+#include <dxpengine.h>
 #include <enginefactory.h>
 #include <enginetextoption.h>
 #include <openingsuite.h>
@@ -755,6 +756,17 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 			ok = false;
 			qWarning("Missing chess protocol");
 			break;
+		}
+
+		if (engine.config.protocol() == "dxp")
+		{
+			const QString message = DxpEngine::checkTimeControl(engine.tc);
+			if (!message.isEmpty())
+			{
+				ok = false;
+				qWarning("%s", qUtf8Printable(message));
+				break;
+			}
 		}
 
 		tournament->addPlayer(new EngineBuilder(engine.config),
