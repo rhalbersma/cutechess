@@ -25,10 +25,11 @@
 #include "enginecheckoption.h"
 #include "enginecombooption.h"
 #include "engineconfiguration.h"
-#include "engineprocess.h"
 #include "enginespinoption.h"
 #include "enginetextoption.h"
 #include "timecontrol.h"
+// Last, as on Windows it defines min and max
+#include "engineprocess.h"
 
 namespace {
 
