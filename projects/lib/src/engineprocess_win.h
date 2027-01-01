@@ -125,6 +125,12 @@ class LIB_EXPORT EngineProcess : public QIODevice
 		 */
 		bool waitForStarted(int msecs = 30000);
 
+		/*!
+		 * Closes the process' standard input, after which it finds the
+		 * end of a file there. Nothing can be written after that.
+		 */
+		void closeWriteChannel();
+
 	public slots:
 		/*! Kills the process, causing it to exit immediately. */
 		void kill();

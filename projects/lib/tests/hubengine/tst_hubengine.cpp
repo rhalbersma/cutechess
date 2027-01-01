@@ -98,6 +98,7 @@ class tst_HubEngine: public QObject
 		void losesWithoutAMove();
 		void readsTheThinking();
 		void forgetsAMoveAfterTheGame();
+		void quitsWhileItWaits();
 
 	private:
 		void handshake();
@@ -395,6 +396,17 @@ void tst_HubEngine::forgetsAMoveAfterTheGame()
 	QCOMPARE(m_line->heard(), QStringList("ping"));
 	m_line->say("pong");
 	QCOMPARE(m_engine->state(), ChessPlayer::Idle);
+}
+
+void tst_HubEngine::quitsWhileItWaits()
+{
+	handshake();
+	newGame();
+	m_line->heard();
+	m_engine->quit();
+	QCOMPARE(m_line->heard(), QStringList("quit"));
+	m_line->say("ready");
+	QCOMPARE(m_line->heard(), QStringList());
 }
 
 QTEST_GUILESS_MAIN(tst_HubEngine)

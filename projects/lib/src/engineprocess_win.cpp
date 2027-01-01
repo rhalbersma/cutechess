@@ -121,6 +121,11 @@ void EngineProcess::close()
 	QIODevice::close();
 }
 
+void EngineProcess::closeWriteChannel()
+{
+	killHandle(&m_inWrite);
+}
+
 bool EngineProcess::isSequential() const
 {
 	return true;

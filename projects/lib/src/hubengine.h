@@ -84,6 +84,7 @@ class LIB_EXPORT HubEngine : public ChessEngine
 		bool m_ignoreThinking;
 		bool m_hasVariants;	// the engine has a parameter for it
 		bool m_isChanged;	// an option was set since then
+		bool m_isQuitting;
 };
 
 #endif // HUBENGINE_H

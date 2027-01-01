@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `arguments` in the engine configuration file
 - `moveoverhead`, the time to keep back for each move of a draughts engine
 - Reading and writing PDN games, and draughts positions in EPD files
+- A package for Windows, in which the program is called `cutechess-draughts-cli`
+
+### Fixed
+
+- `-debug` without an argument is accepted again
 
 ## [1.5.1](https://github.com/cutechess/cutechess/releases/tag/v1.5.1) - 2026-06-14
 

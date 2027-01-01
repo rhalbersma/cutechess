@@ -537,7 +537,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 			match->setDebugMode(true);
 			if (value == "all")
 				eachOptions.append("debug");
-			else if (!value.isNull())
+			else if (value.typeId() != QMetaType::Bool)
 				ok = false;
 		}
 		// Use an opening suite
@@ -869,7 +869,8 @@ int main(int argc, char* argv[])
 	{
 		if (arg == "-v" || arg == "--version" || arg == "-version")
 		{
-			out << "cutechess-cli " << CUTECHESS_VERSION << '\n';
+			out << CUTECHESS_CLI_NAME " " CUTECHESS_DRAUGHTS_VERSION;
+			out << " (Cute Chess " << CUTECHESS_VERSION << ")" << '\n';
 			out << "Using Qt version " << qVersion() << '\n';
 			out << "Running on " << QSysInfo::prettyProductName();
 			out << "/" << QSysInfo::currentCpuArchitecture() << '\n' << '\n';
@@ -896,7 +897,7 @@ int main(int argc, char* argv[])
 		{
 			QFile file(":/help.txt");
 			if (file.open(QIODevice::ReadOnly | QIODevice::Text))
-				out << file.readAll();
+				out << file.readAll().replace("cutechess-cli", CUTECHESS_CLI_NAME);
 			return 0;
 		}
 	}

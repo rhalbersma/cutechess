@@ -25,6 +25,7 @@
 #include "enginecheckoption.h"
 #include "enginecombooption.h"
 #include "engineconfiguration.h"
+#include "engineprocess.h"
 #include "enginespinoption.h"
 #include "enginetextoption.h"
 #include "timecontrol.h"
@@ -100,7 +101,8 @@ HubEngine::HubEngine(QObject* parent)
 	  m_moveOverhead(0),
 	  m_ignoreThinking(false),
 	  m_hasVariants(false),
-	  m_isChanged(false)
+	  m_isChanged(false),
+	  m_isQuitting(false)
 {
 	setName("HubEngine");
 	m_limitTimer->setSingleShot(true);
@@ -162,6 +164,8 @@ Chess::DraughtsBoard* HubEngine::draughtsBoard()
 
 bool HubEngine::sendPing()
 {
+	if (m_isQuitting)
+		return false;
 	write("ping");
 	return true;
 }
@@ -173,7 +177,14 @@ void HubEngine::sendStop()
 
 void HubEngine::sendQuit()
 {
-	write("quit");
+	// What still waited for an answer of the engine doesn't matter any more.
+	clearWriteBuffer();
+	write("quit", Unbuffered);
+	m_isQuitting = true;
+
+	// Some engines, such as Scan, don't end before there is nothing to read.
+	if (const auto process = qobject_cast<EngineProcess*>(device()))
+		process->closeWriteChannel();
 }
 
 void HubEngine::startProtocol()

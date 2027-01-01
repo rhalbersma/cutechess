@@ -14,6 +14,10 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/.version)
 	string(REGEX REPLACE "(\r?\n)+" "" CUTECHESS_VERSION "${CUTECHESS_VERSION}")
 endif()
 
+# The names and the version of the edition for draughts
+set(CUTECHESS_CLI_NAME cutechess-draughts-cli)
+set(CUTECHESS_DRAUGHTS_VERSION 0.1.0)
+
 option(WITH_TESTS "Enable building of unit tests" ON)
 
 set(CMAKE_AUTOMOC ON)
@@ -196,7 +200,11 @@ add_executable(cli
 	projects/cli/res/doc/doc.qrc
 )
 
-set_target_properties(cli PROPERTIES OUTPUT_NAME cutechess-cli)
+set_target_properties(cli PROPERTIES OUTPUT_NAME ${CUTECHESS_CLI_NAME})
+target_compile_definitions(cli PRIVATE
+	CUTECHESS_CLI_NAME="${CUTECHESS_CLI_NAME}"
+	CUTECHESS_DRAUGHTS_VERSION="${CUTECHESS_DRAUGHTS_VERSION}"
+)
 configure_file(projects/cli/catalog.json catalog.json COPYONLY)
 
 target_link_libraries(cli Qt::Core Qt::Core5Compat)
