@@ -59,6 +59,7 @@ Tournament::Tournament(GameManager* gameManager, QObject *parent)
 	  m_bookOwnership(false),
 	  m_openingSuite(nullptr),
 	  m_sprt(new Sprt),
+	  m_pairScores(5, 0),
 	  m_repetitionCounter(0),
 	  m_swapSides(true),
 	  m_reverseSides(false),
@@ -205,6 +206,36 @@ int Tournament::playerCount() const
 int Tournament::seedCount() const
 {
 	return m_seedCount;
+}
+
+bool Tournament::hasGamePairs() const
+{
+	const bool repeats = m_openingPolicy != DefaultPolicy
+			  || m_openingRepetitions % 2 == 0;
+	return playerCount() == 2 && m_swapSides && repeats
+	    && gamesPerEncounter() % 2 == 0;
+}
+
+void Tournament::addPairResult(int gameNumber, Sprt::GameResult result)
+{
+	const int pair = (gameNumber - 1) / 2;
+	if (!m_halfPairs.contains(pair))
+	{
+		m_halfPairs[pair] = result;
+		return;
+	}
+
+	const Sprt::GameResult other = m_halfPairs.take(pair);
+	if (result == Sprt::NoResult || other == Sprt::NoResult)
+		return;
+
+	int points = 0;
+	for (Sprt::GameResult r : { result, other })
+		points += (r == Sprt::Win) ? 2 : (r == Sprt::Draw) ? 1 : 0;
+	m_pairScores[points]++;
+
+	if (m_sprt->isOverPairs())
+		m_sprt->addPairResult(result, other);
 }
 
 Sprt* Tournament::sprt() const
@@ -789,9 +820,13 @@ void Tournament::onGameFinished(ChessGame* game)
 	if (!m_recover && crashed)
 		stop();
 
+	if (hasGamePairs())
+		addPairResult(gameNumber, sprtResult);
+
 	if (!m_sprt->isNull() && sprtResult != Sprt::NoResult)
 	{
-		m_sprt->addGameResult(sprtResult);
+		if (!m_sprt->isOverPairs())
+			m_sprt->addGameResult(sprtResult);
 		if (m_sprt->status().result != Sprt::Continue)
 			QMetaObject::invokeMethod(this, "stop", Qt::QueuedConnection);
 	}
@@ -856,6 +891,8 @@ void Tournament::start()
 
 	m_gameData.clear();
 	m_pgnGames.clear();
+	m_halfPairs.clear();
+	m_pairScores.fill(0);
 	m_startFen.clear();
 	m_openingMoves.clear();
 
@@ -954,9 +991,23 @@ QString Tournament::normalizedElo() const
 {
 	const TournamentPlayer& player(playerAt(0));
 	const NormalizedElo games({ player.losses(), player.draws(), player.wins() });
-	return tr("\nNormalized Elo: %1 +/- %2")
+	QString ret = tr("\nNormalized Elo: %1 +/- %2")
 		.arg(games.diff(), 0, 'f', 1)
 		.arg(games.errorMargin(), 0, 'f', 1);
+
+	if (hasGamePairs())
+	{
+		const NormalizedElo pairs(m_pairScores);
+		ret += tr(", over pairs: %1 +/- %2, pairs with 0, 0.5, 1, 1.5, 2 points: %3 - %4 - %5 - %6 - %7")
+			.arg(pairs.diff(), 0, 'f', 1)
+			.arg(pairs.errorMargin(), 0, 'f', 1)
+			.arg(m_pairScores.at(0))
+			.arg(m_pairScores.at(1))
+			.arg(m_pairScores.at(2))
+			.arg(m_pairScores.at(3))
+			.arg(m_pairScores.at(4));
+	}
+	return ret;
 }
 
 QString Tournament::results() const

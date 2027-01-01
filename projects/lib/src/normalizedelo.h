@@ -29,6 +29,10 @@
  * measure a difference depends on it alone, whatever the ratio of drawn games.
  * It's the same as Elo for a small difference between players that never draw.
  *
+ * It can also be calculated from pairs of games with the same opening and
+ * reversed colors. An opening that favors one side then doesn't add to the
+ * deviation, because both players get it.
+ *
  * \sa https://www.cantate.be/Fishtest/normalized_elo_practical.pdf
  */
 class LIB_EXPORT NormalizedElo
@@ -37,8 +41,10 @@ class LIB_EXPORT NormalizedElo
 		/*!
 		 * Creates a new NormalizedElo object.
 		 *
-		 * \a counts has the number of losses, draws and wins of the first
-		 * player.
+		 * \a counts has the number of results for each score of the first
+		 * player, from the lowest to the highest. It's either the losses,
+		 * draws and wins of single games, or the number of pairs with a
+		 * score of 0, 0.5, 1, 1.5 and 2 points.
 		 */
 		explicit NormalizedElo(const QVector<int>& counts);
 
@@ -58,6 +64,9 @@ class LIB_EXPORT NormalizedElo
 
 		QVector<double> m_counts;
 		double m_total;
+		// The normalized Elo of a result with an average of one
+		// standard deviation above 50%
+		double m_scale;
 };
 
 #endif // NORMALIZEDELO_H

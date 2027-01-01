@@ -431,7 +431,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// SPRT-based stopping rule
 		else if (name == "-sprt")
 		{
-			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta|model=bayesian");
+			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta|model=bayesian|pairs=false");
 			bool sprtOk[4];
 			double elo0 = params["elo0"].toDouble(sprtOk);
 			double elo1 = params["elo1"].toDouble(sprtOk + 1);
@@ -439,6 +439,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 			double beta = params["beta"].toDouble(sprtOk + 3);
 
 			bool normalized = params["model"] == "normalized";
+			bool pairs = params["pairs"] == "true";
 
 			ok = (sprtOk[0] && sprtOk[1] && sprtOk[2] && sprtOk[3]);
 			if (ok && !normalized && params["model"] != "bayesian")
@@ -447,11 +448,23 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 					 qUtf8Printable(params["model"]));
 				ok = false;
 			}
+			if (ok && !pairs && params["pairs"] != "false")
+			{
+				qWarning("Invalid value for the pairs parameter of -sprt: \"%s\"",
+					 qUtf8Printable(params["pairs"]));
+				ok = false;
+			}
+			if (ok && pairs && !normalized)
+			{
+				qWarning("An SPRT over pairs needs model=normalized");
+				ok = false;
+			}
 			if (ok)
 			{
 				tournament->sprt()->initialize(elo0, elo1, alpha, beta,
 							       normalized ? Sprt::NormalizedModel
-									  : Sprt::BayesianModel);
+									  : Sprt::BayesianModel,
+							       pairs);
 			}
 		}
 		// Interval for rating list updates
@@ -729,6 +742,13 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 	if (engines.size() < 2)
 	{
 		qWarning("At least two engines are needed");
+		ok = false;
+	}
+
+	if (ok && tournament->sprt()->isOverPairs() && !tournament->hasGamePairs())
+	{
+		qWarning("An SPRT over pairs needs two engines, and each opening twice "
+			 "with reversed colors, as with -games 2 -repeat");
 		ok = false;
 	}
 

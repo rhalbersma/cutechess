@@ -24,10 +24,6 @@
 
 namespace {
 
-// The normalized Elo of a result with an average of one standard deviation
-// above 50%
-const double s_scale = 800.0 / std::log(10.0);
-
 struct Moments
 {
 	double mean;
@@ -59,18 +55,21 @@ NormalizedElo::NormalizedElo(const QVector<int>& counts)
 	: m_counts(counts.begin(), counts.end()),
 	  m_total(std::accumulate(counts.begin(), counts.end(), 0.0))
 {
-	Q_ASSERT(counts.size() == 3);
+	Q_ASSERT(counts.size() == 3 || counts.size() == 5);
+
+	const int games = int(counts.size() - 1) / 2;
+	m_scale = 800.0 / std::log(10.0) / std::sqrt(double(games));
 }
 
 double NormalizedElo::diff() const
 {
 	const Moments m = moments(m_counts);
-	return (m.mean - 0.5) / m.stdev * s_scale;
+	return (m.mean - 0.5) / m.stdev * m_scale;
 }
 
 double NormalizedElo::errorMargin() const
 {
-	return 1.96 * s_scale / std::sqrt(m_total);
+	return 1.96 * m_scale / std::sqrt(m_total);
 }
 
 double NormalizedElo::llr(double elo0, double elo1) const
@@ -91,7 +90,7 @@ double NormalizedElo::llr(double elo0, double elo1) const
 QVector<double> NormalizedElo::probabilities(double elo) const
 {
 	const int size = int(m_counts.size());
-	const double t = elo / s_scale;
+	const double t = elo / m_scale;
 
 	// We add half a point to each class as Sprt does, because no
 	// probability can be zero

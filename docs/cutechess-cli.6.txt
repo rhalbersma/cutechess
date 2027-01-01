@@ -160,6 +160,7 @@ DESCRIPTION
 	     games to play.
 
      -sprt elo0=E0 elo1=E1 alpha=<alpha> beta=<beta> [model=model]
+	     [pairs=pairs]
 	     Use a Sequential Probability Ratio Test as a termination
 	     criterion for the match.
 
@@ -180,6 +181,11 @@ DESCRIPTION
 	     50% divided by the standard deviation of a game's score.  The
 	     number of games that a test takes then doesn't depend on the draw
 	     rate.
+
+	     If pairs is true, the test is over pairs of games with the same
+	     opening and reversed colors, so that openings that favor one side
+	     don't matter.  It needs model=normalized and -games 2 -repeat.
+	     The default value is false.
 
      -ratinginterval n
 	     Set the interval for printing the ratings to n games.

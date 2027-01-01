@@ -28,6 +28,7 @@
 #include "board/move.h"
 #include "timecontrol.h"
 #include "pgngame.h"
+#include "sprt.h"
 #include "gameadjudicator.h"
 #include "tournamentplayer.h"
 #include "tournamentpair.h"
@@ -36,7 +37,6 @@ class PlayerBuilder;
 class ChessGame;
 class OpeningBook;
 class OpeningSuite;
-class Sprt;
 
 /*!
  * \brief Base class for chess tournaments
@@ -141,6 +141,11 @@ class LIB_EXPORT Tournament : public QObject
 		 * in the tournament.
 		 */
 		int seedCount() const;
+		/*!
+		 * Returns true if the tournament is between two players who play
+		 * each opening twice in a row, with the colors reversed.
+		 */
+		bool hasGamePairs() const;
 		/*!
 		 * Returns the SPRT object of this tournament.
 		 *
@@ -693,6 +698,7 @@ class LIB_EXPORT Tournament : public QObject
 
 		QString resultsForSides(int index) const;
 		QString normalizedElo() const;
+		void addPairResult(int gameNumber, Sprt::GameResult result);
 
 		GameManager* m_gameManager;
 		ChessGame* m_lastGame;
@@ -722,6 +728,10 @@ class LIB_EXPORT Tournament : public QObject
 		GameAdjudicator m_adjudicator;
 		OpeningSuite* m_openingSuite;
 		Sprt* m_sprt;
+		// The first result of each pair that isn't finished
+		QMap<int, Sprt::GameResult> m_halfPairs;
+		// Finished pairs by the first player's score in half points
+		QVector<int> m_pairScores;
 		QFile m_pgnFile;
 		QTextStream m_pgnOut;
 		QFile m_epdFile;
