@@ -83,6 +83,12 @@ class LIB_EXPORT OpeningSuite
 		/*! Returns the order in which openings are picked. */
 		Order order() const;
 		/*!
+		 * Sets the number of fields that a FEN string has in the EPD
+		 * records to \a count. The default is 0, for those of chess.
+		 * \sa Chess::Board::epdFieldCount()
+		 */
+		void setEpdFieldCount(int count);
+		/*!
 		 * Returns true if the suite contains no data; otherwise
 		 * returns false.
 		 */
@@ -121,6 +127,7 @@ class LIB_EXPORT OpeningSuite
 		int m_gamesRead;
 		int m_gameIndex;
 		int m_startIndex;
+		int m_epdFieldCount;
 		QString m_fileName;
 		QString m_fen;
 		QFile* m_file;

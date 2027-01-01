@@ -47,7 +47,6 @@ ChessEngine::ChessEngine(QObject* parent)
 	  m_pondering(false),
 	  m_timeoutScale(1.0),
 	  m_debugEnabled(false),
-	  m_pingTimeout(defaultPingTimeout),
 	  m_pingTimer(new QTimer(this)),
 	  m_quitTimer(new QTimer(this)),
 	  m_idleTimer(new QTimer(this)),
@@ -56,6 +55,7 @@ ChessEngine::ChessEngine(QObject* parent)
 	  m_restartMode(EngineConfiguration::RestartAuto)
 {
 	m_pingTimer->setSingleShot(true);
+	m_pingTimer->setInterval(defaultPingTimeout);
 	connect(m_pingTimer, SIGNAL(timeout()), this, SLOT(onPingTimeout()));
 
 	m_quitTimer->setSingleShot(true);
@@ -129,7 +129,7 @@ void ChessEngine::applyConfiguration(const EngineConfiguration& configuration)
 								      defaultProtocolStartTimeout).toInt();
 	settings.endGroup();
 
-	m_pingTimeout = pingTimeout;
+	m_pingTimer->setInterval(pingTimeout);
 	m_quitTimer->setInterval(quitTimeout);
 	m_idleTimer->setInterval(idleTimeout);
 	m_protocolStartTimer->setInterval(protocolStartTimeout);
@@ -360,7 +360,7 @@ void ChessEngine::onTimeout()
 	stopThinking();
 }
 
-void ChessEngine::ping(bool sendCommand, int timeoutFactor)
+void ChessEngine::ping(bool sendCommand)
 {
 	if (m_pinging
 	||  state() == NotStarted
@@ -370,7 +370,7 @@ void ChessEngine::ping(bool sendCommand, int timeoutFactor)
 
 	m_pinging = true;
 	m_pingState = state();
-	m_pingTimer->start(m_pingTimeout * timeoutFactor);
+	m_pingTimer->start();
 }
 
 void ChessEngine::pong(bool emitReady)

@@ -148,15 +148,9 @@
   <dd>The engine command.</dd>
   <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol</code></a>
     <span class="No">: &quot;uci&quot;</span> |
-    <span class="No">&quot;xboard&quot;</span> |
-    <span class="No">&quot;hub&quot;</span> |
-    <span class="No">&quot;cb&quot;</span> |
-    <span class="No">&quot;dxp&quot;</span></dt>
-  <dd>The protocol used by this engine. With dxp the command is where a program
-      waits for a DamExchange connection: a host and a port, such as
-      <var class="Ar">localhost:27531</var>, or a serial port, such as
-      <var class="Ar">COM2</var>. For Dam 2.2 it is the file DAM.EXE, which is
-      started and played with.</dd>
+    <span class="No">&quot;xboard&quot;</span></dt>
+  <dd>The chess engine protocol used by this engine. Plug-ins can add
+    others.</dd>
 </dl>
 <p class="Pp">Other available options for an engine configuration are:</p>
 <dl class="Bl-tag">
@@ -181,12 +175,6 @@
     <p class="Pp">This option should be used with engines that always report
         scores from white's perspective.</p>
   </dd>
-  <dt id="moveOverhead"><a class="permalink" href="#moveOverhead"><code class="Ic">moveOverhead</code></a>
-    <span class="No">:</span> <var class="Ar">number</var></dt>
-  <dd>The time in milliseconds to keep back for each move, for what a move costs
-      besides thinking. The default is 10 with protocol
-      <code class="Cm">cb</code>, and 0 with <code class="Cm">hub</code> and
-      <code class="Cm">dxp</code>.</dd>
   <dt id="ponder"><a class="permalink" href="#ponder"><code class="Ic">ponder</code></a>
     <span class="No">:</span> <code class="Cm">true</code> |
     <a class="permalink" href="#false~2"><code class="Cm" id="false~2">false</code></a></dt>

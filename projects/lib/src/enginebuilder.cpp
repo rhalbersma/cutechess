@@ -17,12 +17,10 @@
 */
 
 #include "enginebuilder.h"
-#include <QCoreApplication>
 #include <QDir>
-#include "engineprocess.h"
-#include "cbengine.h"
-#include "dxpengine.h"
+#include <QProcess>
 #include "enginefactory.h"
+#include "plugin.h"
 
 
 EngineBuilder::EngineBuilder(const EngineConfiguration& config)
@@ -58,20 +56,7 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 		return nullptr;
 	}
 
-	QStringList arguments = m_config.arguments();
-	const QString programs = QCoreApplication::applicationDirPath();
-	QString message;
-	if (m_config.protocol() == "cb")
-		message = CbEngine::findBridge(programs, cmd, arguments, workDir);
-	else if (m_config.protocol() == "dxp")
-		message = DxpEngine::findBridge(programs, cmd, arguments);
-	if (!message.isEmpty())
-	{
-		setError(error, message);
-		return nullptr;
-	}
-
-	EngineProcess* process = new EngineProcess();
+	QProcess* process = new QProcess();
 
 	if (workDir.isEmpty())
 	{
@@ -86,6 +71,27 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 
 	if (!stderrFile.isEmpty())
 		process->setStandardErrorFile(stderrFile, QIODevice::Append);
+
+#ifdef Q_OS_WIN32
+	// On Windows we need an absolute path to the executable, so if
+	// cmd isn't already one, we'll build the path using workDir.
+	if (!QFile::exists(cmd) && !workDir.isEmpty())
+	{
+		if (!workDir.endsWith('\\') && !workDir.endsWith('/'))
+			cmd.prepend('/');
+		cmd.prepend(workDir);
+		cmd = QDir::toNativeSeparators(cmd);
+	}
+#endif // Q_OS_WIN32
+
+	// A protocol of a plug-in has a bridge, which starts the engine
+	QStringList arguments(m_config.arguments());
+	const Plugin::Program bridge = Plugin::bridge(m_config.protocol());
+	if (!bridge.command.isEmpty())
+	{
+		arguments = bridge.arguments + QStringList(cmd) + arguments;
+		cmd = bridge.command;
+	}
 
 	process->start(cmd, arguments);
 

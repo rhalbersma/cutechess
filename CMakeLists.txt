@@ -14,17 +14,13 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/.version)
 	string(REGEX REPLACE "(\r?\n)+" "" CUTECHESS_VERSION "${CUTECHESS_VERSION}")
 endif()
 
-# The names and the version of the edition for draughts
-set(CUTECHESS_CLI_NAME cutechess-draughts-cli)
-set(CUTECHESS_DRAUGHTS_VERSION 0.1.0)
-
 option(WITH_TESTS "Enable building of unit tests" ON)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-set(QT_COMPONENTS Core Gui Widgets Concurrent Svg PrintSupport Core5Compat)
+set(QT_COMPONENTS Core Gui Widgets Concurrent Svg PrintSupport)
 if(WITH_TESTS)
 	enable_testing()
 	set(QT_COMPONENTS ${QT_COMPONENTS} Test)
@@ -38,13 +34,7 @@ message(STATUS "Setting up build for Cute Chess version ${CUTECHESS_VERSION}")
 
 add_library(lib STATIC
 	projects/lib/src/board/boardfactory.cpp
-	projects/lib/src/board/draughtsboard.cpp
-	projects/lib/src/board/draughtsreferee.cpp
-	projects/lib/src/cbengine.cpp
-	projects/lib/src/dxpengine.cpp
-	projects/lib/src/engineinstaller.cpp
-	projects/lib/src/hubengine.cpp
-	projects/lib/src/timemanager.cpp
+	projects/lib/src/board/pluginboard.cpp
 	projects/lib/src/board/twokingseachboard.cpp
 	projects/lib/src/board/placementboard.cpp
 	projects/lib/src/board/oukboard.cpp
@@ -117,6 +107,9 @@ add_library(lib STATIC
 
 	projects/lib/src/enginetextoption.cpp
 	projects/lib/src/openingsuite.cpp
+	projects/lib/src/engineinstaller.cpp
+	projects/lib/src/plugin.cpp
+	projects/lib/src/referee.cpp
 	projects/lib/src/econode.cpp
 	projects/lib/src/gamemanager.cpp
 	projects/lib/src/roundrobintournament.cpp
@@ -169,13 +162,6 @@ add_library(lib STATIC
 	projects/lib/res/eco/eco.qrc
 )
 
-if(WIN32)
-	target_sources(lib PRIVATE
-		projects/lib/src/engineprocess_win.cpp
-		projects/lib/src/pipereader_win.cpp
-	)
-endif()
-
 target_compile_definitions(lib PUBLIC LIB_EXPORT=)
 target_compile_definitions(lib PUBLIC CUTECHESS_VERSION="${CUTECHESS_VERSION}")
 target_compile_definitions(lib PRIVATE Z_PREFIX)
@@ -185,11 +171,10 @@ target_include_directories(lib PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/src>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/src/board>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/3rdparty/fathom/src>
-	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/3rdparty/ludi-dref>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/lib/components/json/src>
 )
 
-target_link_libraries(lib Qt::Core Qt::Core5Compat)
+target_link_libraries(lib Qt::Core)
 
 add_executable(cli
 	projects/cli/src/cutechesscoreapp.cpp
@@ -200,29 +185,11 @@ add_executable(cli
 	projects/cli/res/doc/doc.qrc
 )
 
-set_target_properties(cli PROPERTIES OUTPUT_NAME ${CUTECHESS_CLI_NAME})
-target_compile_definitions(cli PRIVATE
-	CUTECHESS_CLI_NAME="${CUTECHESS_CLI_NAME}"
-	CUTECHESS_DRAUGHTS_VERSION="${CUTECHESS_DRAUGHTS_VERSION}"
-)
-configure_file(projects/cli/catalog.json catalog.json COPYONLY)
+set_target_properties(cli PROPERTIES OUTPUT_NAME cutechess-cli)
 
-target_link_libraries(cli Qt::Core Qt::Core5Compat)
+target_link_libraries(cli Qt::Core)
 target_link_libraries(cli lib)
 add_dependencies(cli lib)
-
-if(WIN32)
-	# Alone, without Qt, and for a computer that only has the program
-	add_executable(dam22_bridge dist/draughts/dam22_bridge.cpp)
-	set_target_properties(dam22_bridge PROPERTIES
-		AUTOMOC OFF
-		AUTORCC OFF
-		AUTOUIC OFF
-		CXX_STANDARD 17
-		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
-	)
-	target_link_libraries(dam22_bridge ws2_32 user32 advapi32)
-endif()
 
 add_executable(gui
 	projects/gui/src/boardview/graphicspiece.cpp
@@ -315,7 +282,7 @@ target_include_directories(gui PRIVATE
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/projects/gui/src>
 )
 
-target_link_libraries(gui Qt::Core Qt::Widgets Qt::Gui Qt::Concurrent Qt::Svg Qt::PrintSupport Qt::Core5Compat)
+target_link_libraries(gui Qt::Core Qt::Widgets Qt::Gui Qt::Concurrent Qt::Svg Qt::PrintSupport)
 target_link_libraries(gui lib)
 
 if(WITH_TESTS)
@@ -329,29 +296,25 @@ if(WITH_TESTS)
 	endmacro(add_unit_test)
 
 	add_unit_test(chessboard projects/lib/tests/chessboard/tst_board.cpp)
-	add_unit_test(draughtsboard projects/lib/tests/draughtsboard/tst_draughtsboard.cpp)
 	add_unit_test(tb projects/lib/tests/tb/tst_tb.cpp)
 	add_unit_test(sprt projects/lib/tests/sprt/tst_sprt.cpp)
-	add_unit_test(timemanager projects/lib/tests/timemanager/tst_timemanager.cpp)
-	add_unit_test(cbengine projects/lib/tests/cbengine/tst_cbengine.cpp)
-	add_unit_test(hubengine projects/lib/tests/hubengine/tst_hubengine.cpp)
-	add_unit_test(dxpengine projects/lib/tests/dxpengine/tst_dxpengine.cpp)
-	add_unit_test(engineinstaller projects/lib/tests/engineinstaller/tst_engineinstaller.cpp)
 	add_unit_test(mersenne projects/lib/tests/mersenne/tst_mersenne.cpp)
 	add_unit_test(tournamentplayer projects/lib/tests/tournamentplayer/tst_tournamentplayer.cpp)
 	add_unit_test(tournamentpair projects/lib/tests/tournamentpair/tst_tournamentpair.cpp)
 	add_unit_test(polyglotbook projects/lib/tests/polyglotbook/tst_polyglotbook.cpp)
 	add_unit_test(xboardengine projects/lib/tests/xboardengine/tst_xboardengine.cpp)
 	add_unit_test(uciengine projects/lib/tests/uciengine/tst_uciengine.cpp)
+	add_executable(nim projects/lib/tests/plugin/nim.cpp)
+	add_unit_test(engineinstaller projects/lib/tests/engineinstaller/tst_engineinstaller.cpp)
+	target_compile_definitions(test_engineinstaller PRIVATE CMAKE_PROGRAM="${CMAKE_COMMAND}")
+	add_unit_test(plugin projects/lib/tests/plugin/tst_plugin.cpp)
+	target_compile_definitions(test_plugin PRIVATE NIM_PROGRAM="$<TARGET_FILE:nim>")
+	add_dependencies(test_plugin nim)
 	add_unit_test(jsonparser projects/lib/components/json/tests/parser/tst_jsonparser.cpp)
 	add_unit_test(jsonserializer projects/lib/components/json/tests/serializer/tst_jsonserializer.cpp)
-	if(WIN32)
-		add_unit_test(pipereader projects/lib/tests/pipereader/tst_pipereader.cpp)
-	endif()
 endif()
 
 install(TARGETS cli DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
-install(FILES projects/cli/catalog.json DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
 install(TARGETS gui DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
 install(FILES dist/linux/cutechess.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT Runtime)
 install(FILES projects/gui/res/icons/cutechess_64x64.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/64x64/apps/ RENAME cutechess.png COMPONENT Runtime)

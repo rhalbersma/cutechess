@@ -206,17 +206,6 @@
       <dd>Standard Chess (default)</dd>
     </dl>
     </div>
-    <p class="Pp">The draughts variants are
-        <code class="Cm">international</code>, <code class="Cm">killer</code>,
-        <code class="Cm">breakthrough</code>, <code class="Cm">frisian</code>,
-        <code class="Cm">losing</code>, <code class="Cm">checkers</code>,
-        <code class="Cm">suicidecheckers</code>,
-        <code class="Cm">kingscourt</code>, <code class="Cm">italian</code>,
-        <code class="Cm">pool</code>, <code class="Cm">spanish</code>,
-        <code class="Cm">russian</code>, <code class="Cm">brazilian</code>,
-        <code class="Cm">czech</code> and <code class="Cm">thai</code>. Their
-        rules are in the library <span class="Pa">ludi_dref</span>, which has to
-        be in the folder of the program.</p>
   </dd>
   <dt id="concurrency"><a class="permalink" href="#concurrency"><code class="Fl">-concurrency</code></a>
     <var class="Ar">n</var></dt>
@@ -294,9 +283,9 @@
     <code class="Cm">elo1</code>=<var class="Ar">E1</var>
     <code class="Cm">alpha</code>=<var class="Ar">&#x03B1;</var>
     <code class="Cm">beta</code>=<var class="Ar">&#x03B2;</var>
-    [<code class="Cm">twosided</code>=<var class="Ar">value</var>
+    [<code class="Cm">twosided</code>=<var class="Ar">value</var>]
     [<code class="Cm">model</code>=<var class="Ar">model</var>]
-    [<code class="Cm">pairs</code>=<var class="Ar">pairs</var>]]</dt>
+    [<code class="Cm">pairs</code>=<var class="Ar">pairs</var>]</dt>
   <dd>Use a Sequential Probability Ratio Test as a termination criterion for the
       match.
     <p class="Pp">This option should only be used in matches between two players
@@ -427,12 +416,12 @@
   <dd>Display a list of configured engines and exit.</dd>
   <dt id="install"><a class="permalink" href="#install"><code class="Fl">-install</code></a>
     [<var class="Ar">name ...</var>]</dt>
-  <dd>Install engines from the websites of their authors and exit. Each engine
-      gets a folder of its own in the folder <span class="Pa">engines</span>
-      beside the engine configuration file, and a place in that file. A download
-      that is not the one that <span class="Pa">catalog.json</span> has the
-      checksum of is refused. Without a <var class="Ar">name</var>, display the
-      engines that can be installed.</dd>
+  <dd>Install engines that a plug-in knows from the websites of their authors
+      and exit. Each engine gets a folder of its own in the folder
+      <span class="Pa">engines</span> beside the engine configuration file, and
+      a place in that file. A download that is not the one that the plug-in has
+      the checksum of is refused. Without a <var class="Ar">name</var>, display
+      the engines that can be installed.</dd>
 </dl>
 <section class="Ss">
 <h2 class="Ss" id="Engine_Options"><a class="permalink" href="#Engine_Options">Engine
@@ -450,12 +439,9 @@
   <dt id="stderr"><a class="permalink" href="#stderr"><code class="Ic">stderr</code></a>=<var class="Ar">arg</var></dt>
   <dd>Redirect standard error output to file <var class="Ar">arg</var>.</dd>
   <dt id="proto"><a class="permalink" href="#proto"><code class="Ic">proto</code></a>=[<code class="Cm">uci</code>
-    | <code class="Cm">xboard</code> | <code class="Cm">hub</code> |
-    <code class="Cm">cb</code> | <code class="Cm">dxp</code>]</dt>
-  <dd>Set the protocol. Draughts engines speak <code class="Cm">hub</code>,
-      engines for CheckerBoard are a DLL for <code class="Cm">cb</code>, and
-      programs that wait for a DamExchange connection, and Dam 2.2, have
-      <code class="Cm">dxp</code>.</dd>
+    | <code class="Cm">xboard</code>]</dt>
+  <dd>Set the chess protocol. Plug-ins can add others, see
+      <a class="Sx" href="#PLUG_INS">PLUG-INS</a>.</dd>
   <dt id="tc"><a class="permalink" href="#tc"><code class="Ic">tc</code></a>=[<var class="Ar">tcformat</var>
     | <code class="Cm">inf</code>]</dt>
   <dd>Set the time control. The format is moves/time+increment, where
@@ -492,12 +478,6 @@
   <dt id="timemargin"><a class="permalink" href="#timemargin"><code class="Ic">timemargin</code></a>=<var class="Ar">n</var></dt>
   <dd>Let engines go <var class="Ar">n</var> milliseconds over the time
     limit.</dd>
-  <dt id="moveoverhead"><a class="permalink" href="#moveoverhead"><code class="Ic">moveoverhead</code></a>=<var class="Ar">n</var></dt>
-  <dd>Keep <var class="Ar">n</var> milliseconds back for each move, for what a
-      move costs besides thinking, and divide the time like Stockfish does. The
-      default is 10 with protocol <code class="Cm">cb</code>. With
-      <code class="Cm">hub</code> the default is 0: the engine divides the whole
-      time by itself. Other protocols don't use this.</dd>
   <dt id="book"><a class="permalink" href="#book"><code class="Ic">book</code></a>=<var class="Ar">file</var></dt>
   <dd>Use <var class="Ar">file</var> (Polyglot book file) as the opening
     book.</dd>
@@ -559,6 +539,16 @@
   <li>In each two-game encounter colors are switched between games and the same
       opening line is played in both games.</li>
 </ul>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="PLUG-INS"><a class="permalink" href="#PLUG-INS">PLUG-INS</a></h1>
+<p class="Pp">A plug-in adds variants of another game than chess, or protocols
+    of engines that speak neither UCI nor Xboard.
+    <code class="Nm">cutechess-cli</code> loads those in the folder
+    <span class="Pa">plugins</span> beside the program, and in the folder
+    <span class="Pa">plugins</span> beside the
+    <span class="Pa">engines.json</span> of the user. The file
+    <span class="Pa">docs/plugins.md</span> describes how to make one.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE

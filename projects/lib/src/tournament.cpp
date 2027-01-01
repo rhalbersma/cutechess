@@ -484,6 +484,7 @@ void Tournament::startGame(TournamentPair* pair)
 		m_repetitionCounter = 1;
 		if (m_openingSuite != nullptr)
 		{
+			m_openingSuite->setEpdFieldCount(board->epdFieldCount());
 			if (!game->setMoves(m_openingSuite->nextGame(m_openingDepth)))
 				qWarning("The opening suite is incompatible with the "
 				"current chess variant");

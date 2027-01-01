@@ -104,10 +104,9 @@ ENGINE CONFIGURATION
      command : string
 	     The engine command.
 
-     protocol : "uci" | "xboard" | "hub" | "cb" | "dxp"
-	     The protocol used by this engine.  With dxp the command is where
-	     a program waits for a DamExchange connection: a host and a port,
-	     such as localhost:27531, or a serial port, such as COM2.
+     protocol : "uci" | "xboard"
+	     The chess engine protocol used by this engine.  Plug-ins can add
+	     others.
 
      Other available options for an engine configuration are:
 
@@ -129,11 +128,6 @@ ENGINE CONFIGURATION
 
 	     This option should be used with engines that always report scores
 	     from white's perspective.
-
-     moveOverhead : number
-	     The time in milliseconds to keep back for each move, for what a
-	     move costs besides thinking.  The default is 10 with protocol cb,
-	     and 0 with hub and dxp.
 
      ponder : true | false
 	     When true enable pondering if the engine supports it.  The

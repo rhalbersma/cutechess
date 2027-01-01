@@ -142,14 +142,9 @@ Required options for each engine configuration are:
 The name of the engine.
 .It Ic command No \&: Ar string
 The engine command.
-.It Ic protocol No \&: \(dquci\(dq | \(dqxboard\(dq | \(dqhub\(dq | \(dqcb\(dq | \(dqdxp\(dq
-The protocol used by this engine.
-With dxp the command is where a program waits for a DamExchange connection:
-a host and a port, such as
-.Ar localhost:27531 ,
-or a serial port, such as
-.Ar COM2 .
-For Dam 2.2 it is the file DAM.EXE, which is started and played with.
+.It Ic protocol No \&: \(dquci\(dq | \(dqxboard\(dq
+The chess engine protocol used by this engine.
+Plug-ins can add others.
 .El
 .Pp
 Other available options for an engine configuration are:
@@ -171,15 +166,6 @@ The default is
 .Pp
 This option should be used with engines that always report scores from
 white's perspective.
-.It Ic moveOverhead No \&: Ar number
-The time in milliseconds to keep back for each move,
-for what a move costs besides thinking.
-The default is 10 with protocol
-.Cm cb ,
-and 0 with
-.Cm hub
-and
-.Cm dxp .
 .It Ic ponder No \&: Cm true | Cm false
 When
 .Cm true

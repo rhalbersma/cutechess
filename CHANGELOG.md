@@ -3,34 +3,29 @@
 All notable changes to Cute Chess will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## [Unreleased](https://github.com/cutechess/cutechess/tree/master)
 
 ### Added
 
-- Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is
-  stronger, if any
-- SPRT with bounds in normalized Elo: `-sprt` with `model=normalized`
-- SPRT over pairs of games with the same opening and reversed colors: `-sprt`
-  with `model=normalized pairs=true`
-- The results of a match between two players have the normalized Elo difference
-- Draughts and checkers, in 15 variants, with the library `ludi_dref`. Without it
-  nothing changes
-- The Hub protocol for draughts engines, `proto=hub`
-- Engines for CheckerBoard, `proto=cb`, with the DLL as the command
-- Programs that wait for a DamExchange connection, `proto=dxp`, with a host and a
-  port or a serial port as the command
-- Dam 2.2, `proto=dxp` with its `DAM.EXE` as the command, which is started and has
-  nothing to click
-- `-install`, which installs draughts engines from the websites of their authors
-- `arguments` in the engine configuration file
-- `moveoverhead`, the time to keep back for each move of a draughts engine
-- Reading and writing PDN games, and draughts positions in EPD files
-- A package for Windows, in which the program is called `cutechess-draughts-cli`
+- `cutechess-cli` loads plug-ins, which add games that Cute Chess doesn't know and protocols other than UCI and
+  Xboard. See [Plug-ins](docs/plugins.md).
+- `cutechess-cli -install` installs the engines that a plug-in knows from the websites of their authors
+- Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is stronger, if any
+- Normalized Elo in the results of a match between two engines, and for `-sprt` with `model=normalized`
+- SPRT over pairs of games with the same opening and reversed colors, with `pairs=true`
 
 ### Fixed
 
-- `-debug` without an argument is accepted again
-- `-maxmoves` also ends games of engines that do not say how deep they think
+- `-maxmoves` also limits games with an engine that doesn't say how deep it thinks
+- `-debug` without `all` can have other options after it
+- `engines.json` can have the `arguments` of an engine
+
+### Changed
+
+- Engine processes now use Qt's `QProcess` also on Windows, instead of Cute Chess's
+  custom EngineProcess implementation.
+
+### Removed
 
 ## [1.5.1](https://github.com/cutechess/cutechess/releases/tag/v1.5.1) - 2026-06-14
 

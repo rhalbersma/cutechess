@@ -19,7 +19,6 @@
 #include <QThread>
 #include <QTimer>
 #include "board/board.h"
-#include "board/draughtsboard.h"
 #include "chessplayer.h"
 #include "openingbook.h"
 #include "timecontrol.h"
@@ -676,9 +675,9 @@ void ChessGame::initializePgn()
 	m_pgnInitialized = true;
 
 	m_pgn->setVariant(m_board->variant());
-	const auto draughts = dynamic_cast<const Chess::DraughtsBoard*>(m_board);
-	if (draughts != nullptr && !draughts->gameType().isEmpty())
-		m_pgn->setTag("GameType", draughts->gameType());
+	const auto tags = m_board->pgnTags();
+	for (const auto& tag : tags)
+		m_pgn->setTag(tag.first, tag.second);
 	m_pgn->setStartingFenString(m_board->startingSide(), m_startingFen);
 	m_pgn->setDate(QDate::currentDate());
 	m_pgn->setPlayerName(Chess::Side::White, m_player[Chess::Side::White]->name());

@@ -16,35 +16,34 @@
     along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DRAUGHTSBOARD_H
-#define DRAUGHTSBOARD_H
+#ifndef PLUGINBOARD_H
+#define PLUGINBOARD_H
 
 #include "board.h"
-#include "draughtsreferee.h"
+#include "referee.h"
 
 namespace Chess {
 
 /*!
- * \brief A draughts board
+ * \brief A board for a game that only its Referee knows.
  *
- * The rules are those of DraughtsReferee, for each of its variants.
+ * The board has no pieces on it, because Cute Chess can't know what they are.
+ * It has the FEN string of the position, the legal moves and the result of the
+ * game, which is enough to play games between engines.
  *
- * FEN strings have the form that draughts has for them, such as "W:WK46:B5".
- * Two captures can have the same first and last square, so that a Move holds
- * the referee's index of the move in place of the promotion.
+ * A Move holds the number of the move among the legal ones in place of the
+ * promotion. Its squares have no meaning.
  */
-class LIB_EXPORT DraughtsBoard : public Board
+class LIB_EXPORT PluginBoard : public Board
 {
 	public:
-		/*! Creates a board for \a variant, one of DraughtsReferee's. */
-		explicit DraughtsBoard(const QString& variant);
-
-		/*! Returns the name that the Hub protocol has for the variant. */
-		QString hubVariant() const;
-		/*! Returns the arguments of the Hub protocol's pos command. */
-		QString hubPosition() const;
-		/*! Returns the GameType tag of PDN, or an empty string. */
-		QString gameType() const;
+		/*!
+		 * Creates a board for \a variant, with the rules of the referee
+		 * that is \a program with \a arguments.
+		 */
+		PluginBoard(const Referee::Variant& variant,
+			    const QString& program,
+			    const QStringList& arguments);
 
 		// Inherited from Board
 		virtual Board* copy() const;
@@ -52,9 +51,10 @@ class LIB_EXPORT DraughtsBoard : public Board
 		virtual int width() const;
 		virtual int height() const;
 		virtual QString defaultFenString() const;
+		virtual int epdFieldCount() const;
+		virtual QList< QPair<QString, QString> > pgnTags() const;
 		virtual QString fenString(FenNotation notation = XFen) const;
 		virtual bool setFenString(const QString& fen);
-		virtual int reversibleMoveCount() const;
 		virtual Result result();
 
 	protected:
@@ -68,6 +68,9 @@ class LIB_EXPORT DraughtsBoard : public Board
 		virtual Move moveFromSanString(const QString& str);
 		virtual QString vFenString(FenNotation notation) const;
 		virtual bool vSetFenString(const QStringList& fen);
+		virtual void generateMoves(QVarLengthArray<Move>& moves,
+					   int pieceType = Piece::NoPiece) const;
+		virtual bool moveExists(const Move& move) const;
 		virtual void generateMovesForPiece(QVarLengthArray<Move>& moves,
 						   int pieceType,
 						   int square) const;
@@ -75,14 +78,17 @@ class LIB_EXPORT DraughtsBoard : public Board
 		virtual bool vIsLegalMove(const Move& move);
 
 	private:
-		enum PieceType { Man = 1, King };
-
-		int indexOf(int square) const;
 		Move moveAt(int index) const;
-		void syncSquares();
+		Referee* referee() const;
 
-		DraughtsReferee m_referee;
+		Referee::Variant m_variant;
+		QString m_program;
+		QStringList m_arguments;
+		QString m_fen;
+		QStringList m_moves;
+		// The current position, and those before it
+		QVector<Referee::Position> m_positions;
 };
 
 } // namespace Chess
-#endif // DRAUGHTSBOARD_H
+#endif // PLUGINBOARD_H

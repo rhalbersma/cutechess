@@ -30,6 +30,7 @@ OpeningSuite::OpeningSuite(const QString& fen)
 	  m_gamesRead(0),
 	  m_gameIndex(0),
 	  m_startIndex(0),
+	  m_epdFieldCount(0),
 	  m_fen(fen),
 	  m_file(nullptr),
 	  m_epdStream(nullptr),
@@ -46,6 +47,7 @@ OpeningSuite::OpeningSuite(const QString& fileName,
 	  m_gamesRead(0),
 	  m_gameIndex(0),
 	  m_startIndex(startIndex),
+	  m_epdFieldCount(0),
 	  m_fileName(fileName),
 	  m_file(nullptr),
 	  m_epdStream(nullptr),
@@ -75,6 +77,11 @@ OpeningSuite::Format OpeningSuite::format() const
 OpeningSuite::Order OpeningSuite::order() const
 {
 	return m_order;
+}
+
+void OpeningSuite::setEpdFieldCount(int count)
+{
+	m_epdFieldCount = count;
 }
 
 bool OpeningSuite::isNull() const
@@ -212,7 +219,7 @@ PgnGame OpeningSuite::nextGame(int maxPlies)
 		}
 
 		EpdRecord epd;
-		ok = epd.parse(*m_epdStream);
+		ok = epd.parse(*m_epdStream, m_epdFieldCount);
 
 		// Rewind the EPD input file
 		if (m_order == SequentialOrder
@@ -220,7 +227,7 @@ PgnGame OpeningSuite::nextGame(int maxPlies)
 		{
 			m_epdStream->seek(0);
 			m_epdStream->resetStatus();
-			ok = epd.parse(*m_epdStream);
+			ok = epd.parse(*m_epdStream, m_epdFieldCount);
 		}
 
 		Chess::Side side(epd.fen().section(' ', 1, 1));

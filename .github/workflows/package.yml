@@ -1,0 +1,98 @@
+name: package
+# The zip file of cutechess-cli for Windows, until Cute Chess itself has plug-ins. A tag such as 1.5.1-draughts-0.1.0
+# adds it to a draft of its GitHub release.
+on:
+  push:
+    branches: [ draughts ]
+    tags: [ '*-draughts-*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: name the package
+        shell: bash
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          version=$(cat .version)
+          # The tag starts with the version of Cute Chess.
+          test -z "$TAG" || [[ "$TAG" == "$version-draughts-"* ]]
+          echo "PACKAGE=cutechess-cli-${TAG:-$version-draughts}-win64" >> "$GITHUB_ENV"
+
+      - name: install qt 6.x
+        uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
+        with:
+          version: 6.8.3
+
+      - name: build
+        shell: bash
+        run: |
+          cmake -S . -B build -DWITH_TESTS=OFF
+          cmake --build build --config Release --parallel 2 --target cli
+
+      - name: make the package
+        shell: bash
+        run: |
+          mkdir -p "$PACKAGE/plugins"
+          cp build/Release/cutechess-cli.exe COPYING CHANGELOG.md "$QT_ROOT_DIR/bin/Qt6Core.dll" "$PACKAGE"
+          # Beside the program, so that nobody has to install the run-time library of Visual C++.
+          redist=$(ls -d "/c/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Redist/MSVC"/14.*/x64/Microsoft.VC143.CRT | tail -1)
+          cp "$redist"/{msvcp140,msvcp140_1,msvcp140_2,vcruntime140,vcruntime140_1}.dll "$PACKAGE"
+          cp dist/LGPL-3.0.txt docs/plugins.md docs/man-style.css "$PACKAGE"
+          cp docs/cutechess-cli.6.html "$PACKAGE/cutechess-cli.html"
+          cp docs/cutechess-engines.json.5.html "$PACKAGE/cutechess-engines.json.html"
+          echo "Put each plug-in in a folder of its own here, see plugins.md." > "$PACKAGE/plugins/README.txt"
+          7z a "$PACKAGE.zip" "$PACKAGE" > /dev/null
+          ls -lR "$PACKAGE" "$PACKAGE.zip"
+
+      - name: start the program of the package
+        shell: pwsh
+        run: |
+          # As on a computer without Qt and Visual C++
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'Qt|Visual Studio' }) -join ';'
+          Remove-Item Env:QT_* -ErrorAction SilentlyContinue
+          Expand-Archive "$env:PACKAGE.zip" "$env:RUNNER_TEMP\my games"
+          & "$env:RUNNER_TEMP\my games\$env:PACKAGE\cutechess-cli.exe" -version
+          if ($LASTEXITCODE) { exit 1 }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.zip
+          if-no-files-found: error
+
+  release:
+    name: add the package to the release
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - run: |
+          gh run download "$GITHUB_RUN_ID" --dir packages
+          mkdir assets
+          find packages -name '*.zip' -exec mv -t assets {} +
+          cd assets
+          sha256sum -- *.zip > SHA256SUMS
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag --title "Cute Chess for draughts ${TAG##*-}" --notes "See CHANGELOG.md."
+          gh release upload "$TAG" --clobber -- *.zip SHA256SUMS

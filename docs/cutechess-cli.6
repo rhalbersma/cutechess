@@ -186,27 +186,6 @@ Symmetrized Wild 9
 .It standard
 Standard Chess (default)
 .El
-.Pp
-The draughts variants are
-.Cm international ,
-.Cm killer ,
-.Cm breakthrough ,
-.Cm frisian ,
-.Cm losing ,
-.Cm checkers ,
-.Cm suicidecheckers ,
-.Cm kingscourt ,
-.Cm italian ,
-.Cm pool ,
-.Cm spanish ,
-.Cm russian ,
-.Cm brazilian ,
-.Cm czech
-and
-.Cm thai .
-Their rules are in the library
-.Pa ludi_dref ,
-which has to be in the folder of the program.
 .It Fl concurrency Ar n
 Set the maximum number of concurrent games to
 .Ar n .
@@ -281,7 +260,7 @@ Multiply the number of rounds to play by
 .Ar n .
 For two-player tournaments this option should be used to set the total
 number of games to play.
-.It Fl sprt Cm elo0 Ns = Ns Ar E0 Cm elo1 Ns = Ns Ar E1 Cm alpha Ns = Ns Ar \(*a Cm beta Ns = Ns Ar \(*b Bq Cm twosided Ns = Ns Ar value Oo Cm model Ns = Ns Ar model Oc Bq Cm pairs Ns = Ns Ar pairs
+.It Fl sprt Cm elo0 Ns = Ns Ar E0 Cm elo1 Ns = Ns Ar E1 Cm alpha Ns = Ns Ar \(*a Cm beta Ns = Ns Ar \(*b Oo Cm twosided Ns = Ns Ar value Oc Oo Cm model Ns = Ns Ar model Oc Oo Cm pairs Ns = Ns Ar pairs Oc
 Use a Sequential Probability Ratio Test as a termination criterion for the
 match.
 .Pp
@@ -471,13 +450,13 @@ Display help information.
 .It Fl engines
 Display a list of configured engines and exit.
 .It Fl install Op Ar name ...
-Install engines from the websites of their authors and exit.
+Install engines that a plug-in knows from the websites of their authors and
+exit.
 Each engine gets a folder of its own in the folder
 .Pa engines
 beside the engine configuration file, and a place in that file.
 A download that is not the one that
-.Pa catalog.json
-has the checksum of is refused.
+the plug-in has the checksum of is refused.
 Without a
 .Ar name ,
 display the engines that can be installed.
@@ -500,14 +479,10 @@ Set the working directory to
 .It Ic stderr Ns = Ns Ar arg
 Redirect standard error output to file
 .Ar arg .
-.It Ic proto Ns = Ns Bq Cm uci | Cm xboard | Cm hub | Cm cb | Cm dxp
-Set the protocol.
-Draughts engines speak
-.Cm hub ,
-engines for CheckerBoard are a DLL for
-.Cm cb ,
-and programs that wait for a DamExchange connection, and Dam 2.2, have
-.Cm dxp .
+.It Ic proto Ns = Ns Bq Cm uci | Cm xboard
+Set the chess protocol.
+Plug-ins can add others, see
+.Sx PLUG-INS .
 .It Ic tc Ns = Ns Bq Ar tcformat | Cm inf
 Set the time control.
 The format is moves/time+increment,
@@ -556,17 +531,6 @@ option.
 Let engines go
 .Ar n
 milliseconds over the time limit.
-.It Ic moveoverhead Ns = Ns Ar n
-Keep
-.Ar n
-milliseconds back for each move, for what a move costs besides thinking,
-and divide the time like Stockfish does.
-The default is 10 with protocol
-.Cm cb .
-With
-.Cm hub
-the default is 0: the engine divides the whole time by itself.
-Other protocols don't use this.
 .It Ic book Ns = Ns Ar file
 Use
 .Ar file
@@ -633,6 +597,20 @@ of rounds to play will be 30, and the total number of games 120.
 In each two-game encounter colors are switched between games and the
 same opening line is played in both games.
 .El
+.Sh PLUG-INS
+A plug-in adds variants of another game than chess, or protocols of engines
+that speak neither UCI nor Xboard.
+.Nm
+loads those in the folder
+.Pa plugins
+beside the program, and in the folder
+.Pa plugins
+beside the
+.Pa engines.json
+of the user.
+The file
+.Pa docs/plugins.md
+describes how to make one.
 .Sh SEE ALSO
 .Xr cutechess-engines.json 5
 .Sh AUTHORS

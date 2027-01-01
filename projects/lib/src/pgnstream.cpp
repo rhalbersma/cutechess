@@ -17,6 +17,7 @@
 */
 
 #include "pgnstream.h"
+#include <algorithm>
 #include <cctype>
 #include <cstring>
 #include <QIODevice>
@@ -435,8 +436,9 @@ PgnStream::TokenType PgnStream::readNext()
 				m_tokenType = PgnResult;
 				m_phase = OutOfGame;
 			}
-			// A move in draughts, such as 32-28 or 28x19
-			else if (m_tokenString.contains('-') || m_tokenString.contains('x'))
+			// A move that starts with a digit, such as 32-28
+			else if (std::any_of(m_tokenString.cbegin(), m_tokenString.cend(),
+				 [](unsigned char ch) { return !isdigit(ch) && ch != '.'; }))
 			{
 				m_tokenType = PgnMove;
 				m_phase = InGame;

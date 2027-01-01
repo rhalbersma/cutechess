@@ -22,6 +22,7 @@
 
 #include "board/board.h"
 #include "board/boardfactory.h"
+#include "board/pluginboard.h"
 #include "timecontrol.h"
 
 #include "enginebuttonoption.h"
@@ -142,7 +143,9 @@ void UciEngine::startGame()
 	m_ponderHits = 0;
 	m_bmBuffer.clear();
 	m_moveStrings.clear();
-	m_useDirectPv = directPvList.contains(board()->variant());
+	// Reading the moves of a PV would take the referee of a plug-in too long
+	m_useDirectPv = directPvList.contains(board()->variant())
+		     || dynamic_cast<Chess::PluginBoard*>(board()) != nullptr;
 
 	if (board()->isRandomVariant())
 		m_startFen = board()->fenString(Chess::Board::ShredderFen);
@@ -595,6 +598,10 @@ void UciEngine::parseLine(const QString& line)
 
 	if (command == QLatin1String("info"))
 	{
+		// What an engine says before it ends is the reason, if it ends
+		const QLatin1String text("info string ");
+		if (state() == Starting && line.startsWith(text))
+			setError(line.mid(text.size()));
 		if (m_ignoreThinking)
 			return;
 

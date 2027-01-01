@@ -23,7 +23,6 @@
 #include <QLoggingCategory>
 #include <QTextStream>
 #include <QStringList>
-#include <QDir>
 #include <QFile>
 #include <QMetaType>
 #include <QSysInfo>
@@ -35,9 +34,9 @@
 #include <tournament.h>
 #include <tournamentfactory.h>
 #include <board/boardfactory.h>
-#include <dxpengine.h>
 #include <enginefactory.h>
 #include <engineinstaller.h>
+#include <plugin.h>
 #include <enginetextoption.h>
 #include <openingsuite.h>
 #include <sprt.h>
@@ -200,18 +199,6 @@ bool parseEngine(const QStringList& args, EngineData& data)
 			}
 			data.tc.setExpiryMargin(margin);
 		}
-		// What a move costs an engine besides its thinking
-		else if (name == "moveoverhead")
-		{
-			bool ok = false;
-			int overhead = val.toInt(&ok);
-			if (!ok || overhead < 0 || overhead > EngineConfiguration::moveOverheadMax)
-			{
-				qWarning() << "Invalid move overhead:" << val;
-				return false;
-			}
-			data.config.setMoveOverhead(overhead);
-		}
 		else if (name == "book")
 			data.book = val;
 		else if (name == "bookdepth")
@@ -346,9 +333,10 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// Chess variant (default: standard chess)
 		else if (name == "-variant")
 		{
-			ok = Chess::BoardFactory::variants().contains(value.toString());
+			const QString variant(Plugin::variant(value.toString()));
+			ok = Chess::BoardFactory::variants().contains(variant);
 			if (ok)
-				tournament->setVariant(value.toString());
+				tournament->setVariant(variant);
 		}
 		else if (name == "-concurrency")
 		{
@@ -760,17 +748,6 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 			break;
 		}
 
-		if (engine.config.protocol() == "dxp")
-		{
-			const QString message = DxpEngine::checkTimeControl(engine.tc);
-			if (!message.isEmpty())
-			{
-				ok = false;
-				qWarning("%s", qUtf8Printable(message));
-				break;
-			}
-		}
-
 		tournament->addPlayer(new EngineBuilder(engine.config),
 				      engine.tc,
 				      match->addOpeningBook(engine.book),
@@ -805,14 +782,18 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 // Without names it says which engines there are.
 int installEngines(const QStringList& names, QTextStream& out)
 {
-	QString catalog("catalog.json");
-	if (!QFile::exists(catalog))
-		catalog = QDir(CuteChessCoreApplication::applicationDirPath()).filePath(catalog);
-
 	EngineInstaller installer(CuteChessCoreApplication::engineFile());
-	if (!installer.loadCatalog(catalog))
+	for (const auto& catalog : Plugin::catalogs())
 	{
-		qWarning("%s", qUtf8Printable(installer.errorString()));
+		if (!installer.loadCatalog(catalog.fileName, catalog.folder))
+		{
+			qWarning("%s", qUtf8Printable(installer.errorString()));
+			return 1;
+		}
+	}
+	if (installer.entries().isEmpty())
+	{
+		qWarning("No plug-in has engines to install on this computer");
 		return 1;
 	}
 
@@ -869,8 +850,7 @@ int main(int argc, char* argv[])
 	{
 		if (arg == "-v" || arg == "--version" || arg == "-version")
 		{
-			out << CUTECHESS_CLI_NAME " " CUTECHESS_DRAUGHTS_VERSION;
-			out << " (Cute Chess " << CUTECHESS_VERSION << ")" << '\n';
+			out << "cutechess-cli " << CUTECHESS_VERSION << '\n';
 			out << "Using Qt version " << qVersion() << '\n';
 			out << "Running on " << QSysInfo::prettyProductName();
 			out << "/" << QSysInfo::currentCpuArchitecture() << '\n' << '\n';
@@ -891,15 +871,23 @@ int main(int argc, char* argv[])
 
 			return 0;
 		}
-		else if (arg == "--install" || arg == "-install")
-			return installEngines(arguments.mid(arguments.indexOf(arg) + 1), out);
 		else if (arg == "--help" || arg == "-help")
 		{
 			QFile file(":/help.txt");
 			if (file.open(QIODevice::ReadOnly | QIODevice::Text))
-				out << file.readAll().replace("cutechess-cli", CUTECHESS_CLI_NAME);
+				out << file.readAll();
 			return 0;
 		}
+	}
+
+	Plugin::loadAll(CuteChessCoreApplication::applicationDirPath() + "/plugins");
+	Plugin::loadAll(app.configPath() + "/plugins");
+
+	for (const char* option : {"-install", "--install"})
+	{
+		const auto index = arguments.indexOf(option);
+		if (index >= 0)
+			return installEngines(arguments.mid(index + 1), out);
 	}
 
 	s_match = parseMatch(arguments, &app);

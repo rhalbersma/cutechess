@@ -104,12 +104,6 @@ DESCRIPTION
 				 Symmetrized Wild 9
 		  standard	 Standard Chess (default)
 
-	     The draughts variants are international, killer, breakthrough,
-	     frisian, losing, checkers, suicidecheckers, kingscourt, italian,
-	     pool, spanish, russian, brazilian, czech and thai.	 Their rules
-	     are in the library ludi_dref, which has to be in the folder of
-	     the program.
-
      -concurrency n
 	     Set the maximum number of concurrent games to n.
 
@@ -165,8 +159,8 @@ DESCRIPTION
 	     tournaments this option should be used to set the total number of
 	     games to play.
 
-     -sprt elo0=E0 elo1=E1 alpha=<alpha> beta=<beta> [twosided=value
-	     [model=model] [pairs=pairs]]
+     -sprt elo0=E0 elo1=E1 alpha=<alpha> beta=<beta> [twosided=value]
+	     [model=model] [pairs=pairs]
 	     Use a Sequential Probability Ratio Test as a termination
 	     criterion for the match.
 
@@ -281,12 +275,12 @@ DESCRIPTION
 	     Display a list of configured engines and exit.
 
      -install [name ...]
-	     Install engines from the websites of their authors and exit.
-	     Each engine gets a folder of its own in the folder engines beside
-	     the engine configuration file, and a place in that file.  A
-	     download that is not the one that catalog.json has the checksum of
-	     is refused.  Without a name, display the engines that can be
-	     installed.
+	     Install engines that a plug-in knows from the websites of their
+	     authors and exit.	Each engine gets a folder of its own in the
+	     folder engines beside the engine configuration file, and a place
+	     in that file.  A download that is not the one that the plug-in
+	     has the checksum of is refused.  Without a name, display the
+	     engines that can be installed.
 
    Engine Options
      conf=arg
@@ -304,8 +298,8 @@ DESCRIPTION
      stderr=arg
 	     Redirect standard error output to file arg.
 
-     proto=[uci | xboard | hub | cb | dxp]
-	     Set the protocol.	Draughts engines speak hub.
+     proto=[uci | xboard]
+	     Set the chess protocol.  Plug-ins can add others, see PLUG-INS.
 
      tc=[tcformat | inf]
 	     Set the time control.  The format is moves/time+increment, where
@@ -340,13 +334,6 @@ DESCRIPTION
 
      timemargin=n
 	     Let engines go n milliseconds over the time limit.
-
-     moveoverhead=n
-	     Keep n milliseconds back for each move, for what a move costs
-	     besides thinking, and divide the time like Stockfish does.	 The
-	     default is 10 with protocol cb.  With hub the default is 0: the
-	     engine divides the whole time by itself.  Other protocols don't
-	     use this.
 
      book=file
 	     Use file (Polyglot book file) as the opening book.
@@ -416,6 +403,13 @@ EXAMPLES
 
      o	 In each two-game encounter colors are switched between games and the
 	 same opening line is played in both games.
+
+PLUG-INS
+     A plug-in adds variants of another game than chess, or protocols of
+     engines that speak neither UCI nor Xboard.	 cutechess-cli loads those in
+     the folder plugins beside the program, and in the folder plugins beside
+     the engines.json of the user.  The file docs/plugins.md describes how to
+     make one.
 
 SEE ALSO
      cutechess-engines.json(5)

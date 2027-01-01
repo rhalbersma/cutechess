@@ -302,6 +302,17 @@ class LIB_EXPORT Board
 		 */
 		virtual bool winPossible(Side side) const;
 
+		/*!
+		 * Returns the number of fields that the FEN string has in an EPD
+		 * record, or 0 (the default) if it has those of chess.
+		 */
+		virtual int epdFieldCount() const;
+		/*!
+		 * Returns the PGN tags that a game of the variant has besides the
+		 * usual ones. The default value is an empty list.
+		 */
+		virtual QList< QPair<QString, QString> > pgnTags() const;
+
 	protected:
 		/*! Sets the string that startingFenString() returns. */
 		void setStartingFenString(const QString& fen);
@@ -416,8 +427,8 @@ class LIB_EXPORT Board
 		 * for every piece type.
 		 * \sa legalMoves()
 		 */
-		void generateMoves(QVarLengthArray<Move>& moves,
-				   int pieceType = Piece::NoPiece) const;
+		virtual void generateMoves(QVarLengthArray<Move>& moves,
+					   int pieceType = Piece::NoPiece) const;
 		/*!
 		 * Generates piece drops for pieces of type \a pieceType.
 		 *
@@ -485,7 +496,7 @@ class LIB_EXPORT Board
 		 * Returns true if a pseudo-legal move \a move exists.
 		 * \sa isLegalMove()
 		 */
-		bool moveExists(const Move& move) const;
+		virtual bool moveExists(const Move& move) const;
 		/*! Returns true if the side to move has any legal moves. */
 		bool canMove();
 		/*!

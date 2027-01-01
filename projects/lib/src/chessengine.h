@@ -93,12 +93,10 @@ class LIB_EXPORT ChessEngine : public ChessPlayer
 		 * engine (but we'll pretend a message was sent); otherwise the
 		 * ping message is sent.
 		 *
-		 * The engine gets \a timeoutFactor times the usual time to respond.
-		 *
 		 * \note All input to the engine will be delayed until we
 		 * get a response to the ping.
 		 */
-		void ping(bool sendCommand = true, int timeoutFactor = 1);
+		void ping(bool sendCommand = true);
 		
 		/*! Returns the engine's chess protocol. */
 		virtual QString protocol() const = 0;
@@ -294,7 +292,6 @@ class LIB_EXPORT ChessEngine : public ChessPlayer
 		bool m_pondering;
 		double m_timeoutScale;
 		bool m_debugEnabled;
-		int m_pingTimeout;
 		QTimer* m_pingTimer;
 		QTimer* m_quitTimer;
 		QTimer* m_idleTimer;

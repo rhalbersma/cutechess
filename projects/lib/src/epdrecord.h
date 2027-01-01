@@ -49,9 +49,14 @@ class LIB_EXPORT EpdRecord
 
 		/*!
 		 * Reads and parses a record from \a stream.
+		 *
+		 * The FEN string has the four fields of chess, and gets the move
+		 * counters from the operations. But if \a fieldCount is not 0, it
+		 * has that number of fields, and nothing is added.
+		 *
 		 * Returns true if successful; otherwise returns false.
 		 */
-		bool parse(QTextStream& stream);
+		bool parse(QTextStream& stream, int fieldCount = 0);
 		/*!
 		 * Returns true if the record contains an opcode that
 		 * matches \a opcode; otherwise returns false.

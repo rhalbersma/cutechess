@@ -41,7 +41,8 @@ class tst_EngineInstaller: public QObject
 		void refusesACatalogThatIsNotComplete_data() const;
 		void refusesACatalogThatIsNotComplete();
 		void knowsThePlatform();
-		void readsTheCatalogOfThisProgram();
+		void usesTheInstallerOfAPlugin();
+		void readsSeveralCatalogs();
 
 	private:
 		QString path(const QString& name) const;
@@ -108,7 +109,7 @@ void tst_EngineInstaller::installsAnEngine()
 {
 	writeCatalog();
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY2(installer.loadCatalog(path("catalog.json")), qUtf8Printable(installer.errorString()));
+	QVERIFY2(installer.loadCatalog(path("catalog.json"), m_dir->path()), qUtf8Printable(installer.errorString()));
 	QVERIFY2(installer.install("Toy"), qUtf8Printable(installer.errorString()));
 	QCOMPARE(installer.engineName(), QString("Toy 1.0"));
 	QCOMPARE(read("engines/toy-1.0/toy.dll"), s_engine);
@@ -137,7 +138,7 @@ void tst_EngineInstaller::installsWhatAnEngineUses()
 	write("catalog.json", "[" + toy.chopped(1) + ", \"uses\": {\"car.dll\": \"car\"}}, " + car + "]");
 
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY2(installer.loadCatalog(path("catalog.json")), qUtf8Printable(installer.errorString()));
+	QVERIFY2(installer.loadCatalog(path("catalog.json"), m_dir->path()), qUtf8Printable(installer.errorString()));
 	QVERIFY2(installer.install("toy"), qUtf8Printable(installer.errorString()));
 	QCOMPARE(installer.engineName(), QString("Toy 1.0"));
 	QCOMPARE(read("engines/toy-1.0/car.dll"), s_engine);
@@ -154,7 +155,7 @@ void tst_EngineInstaller::keepsWhatIsConfigured()
 	write("engines.json", "[{\"name\": \"Mine\", \"command\": \"mine.exe\", \"protocol\": \"hub\", \"colour\": \"red\"}]");
 	writeCatalog();
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(installer.loadCatalog(path("catalog.json")));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(installer.install("toy"));
 	QCOMPARE(configured().size(), 2);
 	QCOMPARE(configured()[0].name(), QString("Mine"));
@@ -167,7 +168,7 @@ void tst_EngineInstaller::leavesABrokenConfigurationAlone()
 	write("engines.json", broken);
 	writeCatalog();
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(installer.loadCatalog(path("catalog.json")));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(!installer.install("toy"));
 	QVERIFY(installer.errorString().contains("engines.json"));
 	QCOMPARE(read("engines.json"), broken);
@@ -178,7 +179,7 @@ void tst_EngineInstaller::refusesAnotherDownload()
 	writeCatalog();
 	write("toy.dll", "This is something else");
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(installer.loadCatalog(path("catalog.json")));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(!installer.install("toy"));
 	QVERIFY(installer.errorString().contains("https://example.com"));
 	QVERIFY(!QFile::exists(path("engines/toy-1.0")));
@@ -189,8 +190,8 @@ void tst_EngineInstaller::reportsWhatIsNotThere()
 {
 	writeCatalog();
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(!installer.loadCatalog(path("none.json")));
-	QVERIFY(installer.loadCatalog(path("catalog.json")));
+	QVERIFY(!installer.loadCatalog(path("none.json"), m_dir->path()));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(!installer.install("top"));
 	QVERIFY(installer.errorString().contains("top"));
 	QVERIFY(QFile::remove(path("toy.dll")));
@@ -206,6 +207,7 @@ void tst_EngineInstaller::refusesACatalogThatIsNotComplete_data() const
 	QTest::newRow("no version") << "\"1.0\"" << "\"\"";
 	QTest::newRow("another folder") << "\"1.0\"" << "\"/../../1.0\"";
 	QTest::newRow("unknown kind") << "\"file\"" << "\"fiel\"";
+	QTest::newRow("no installer") << "\"file\"" << "\"other\"";
 	QTest::newRow("no command") << "\"command\"" << "\"comand\"";
 }
 
@@ -219,7 +221,7 @@ void tst_EngineInstaller::refusesACatalogThatIsNotComplete()
 	QVERIFY(text.contains(before));
 	write("catalog.json", text.replace(before, after));
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(!installer.loadCatalog(path("catalog.json")));
+	QVERIFY(!installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(installer.errorString().contains("toy"));
 }
 
@@ -227,34 +229,35 @@ void tst_EngineInstaller::knowsThePlatform()
 {
 	writeCatalog("amiga");
 	EngineInstaller installer(path("engines.json"));
-	QVERIFY(installer.loadCatalog(path("catalog.json")));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
 	QVERIFY(installer.entries().isEmpty());
-	QVERIFY(installer.loadCatalog(path("catalog.json"), "amiga"));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path(), "amiga"));
 	QCOMPARE(installer.entries().size(), 1);
 }
 
-void tst_EngineInstaller::readsTheCatalogOfThisProgram()
+void tst_EngineInstaller::usesTheInstallerOfAPlugin()
 {
+	writeCatalog();
+	const QString program("\"kind\": \"other\", \"installer\": {\"command\": \"%1\", \"arguments\": [\"-E\", \"copy\"]}");
+	QString text = read("catalog.json").replace("\"kind\": \"file\"", program.arg(CMAKE_PROGRAM));
+	write("catalog.json", text);
 	EngineInstaller installer(path("engines.json"));
-	for (const char* platform : {"windows", "linux", "macos"})
-	{
-		QVERIFY2(installer.loadCatalog(QFINDTESTDATA("../../../cli/catalog.json"), platform),
-			 qUtf8Printable(installer.errorString()));
-		QVERIFY(!installer.entries().isEmpty());
-		QStringList ids;
-		for (const auto& entry : installer.entries())
-		{
-			ids << entry.id;
-			QCOMPARE(entry.sha256.size(), 64);
-			QVERIFY(!entry.website.isEmpty());
-		}
-		for (const auto& entry : installer.entries())
-		{
-			for (const QVariant& owner : entry.uses)
-				QVERIFY(ids.contains(owner.toString()));
-		}
-		QCOMPARE(ids.removeDuplicates(), 0);
-	}
+	QVERIFY2(installer.loadCatalog(path("catalog.json"), m_dir->path()), qUtf8Printable(installer.errorString()));
+	QVERIFY2(installer.install("toy"), qUtf8Printable(installer.errorString()));
+	QCOMPARE(read("engines/toy-1.0/toy.dll"), s_engine);
+}
+
+void tst_EngineInstaller::readsSeveralCatalogs()
+{
+	writeCatalog();
+	const QString toy = read("catalog.json");
+	write("other.json", QString(toy).replace("\"toy\"", "\"car\"").chopped(1) + ", " + QString(toy).replace("1.0", "2.0").mid(1));
+	EngineInstaller installer(path("engines.json"));
+	QVERIFY(installer.loadCatalog(path("catalog.json"), m_dir->path()));
+	QVERIFY2(installer.loadCatalog(path("other.json"), m_dir->path()), qUtf8Printable(installer.errorString()));
+	QCOMPARE(installer.entries().size(), 2);
+	QCOMPARE(installer.entries()[0].version, QString("1.0"));
+	QCOMPARE(installer.entries()[1].id, QString("car"));
 }
 
 QTEST_MAIN(tst_EngineInstaller)

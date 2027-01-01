@@ -28,7 +28,7 @@
 /*!
  * \brief Installs engines from the websites of their authors.
  *
- * A catalog, which is a JSON file, says for each engine where its author
+ * A catalog, which is a JSON file of a plug-in, says for each engine where its author
  * offers it, the SHA-256 checksum of that download, and how to run it.
  * Each engine gets a folder of its own, and a place in the engine
  * configuration file (engines.json).
@@ -51,9 +51,14 @@ class LIB_EXPORT EngineInstaller
 			/*!
 			 * What the download is: "archive", "file", "setup",
 			 * which is a program made with Inno Setup that installs
-			 * the engine, or "dam", which is that of Dam 2.2.
+			 * the engine, or "other", which \a installer installs.
 			 */
 			QString kind;
+			/*!
+			 * A program and its arguments, which get the download
+			 * and the folder of the engine after them.
+			 */
+			QStringList installer;
 			QVariantMap engine;	//!< For the configuration file.
 			/*!
 			 * Files that the download lacks, each with the id of
@@ -69,10 +74,13 @@ class LIB_EXPORT EngineInstaller
 		explicit EngineInstaller(const QString& configFile);
 
 		/*!
-		 * Reads the engines in the catalog \a fileName that are for
-		 * \a platform. Returns false on failure.
+		 * Adds the engines in the catalog \a fileName that are for
+		 * \a platform. The command of an installer is a path from
+		 * \a folder, the one of the plug-in. An engine that an earlier
+		 * catalog has too is left out. Returns false on failure.
 		 */
 		bool loadCatalog(const QString& fileName,
+				 const QString& folder,
 				 const QString& platform = defaultPlatform());
 		const QList<Entry>& entries() const;
 
@@ -93,6 +101,7 @@ class LIB_EXPORT EngineInstaller
 
 	private:
 		bool fail(const QString& message);
+		const Entry* find(const QString& id) const;
 		bool download(const Entry& entry, const QString& fileName);
 		bool unpack(const Entry& entry,
 			    const QString& fileName,

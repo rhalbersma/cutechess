@@ -17,8 +17,6 @@
 */
 
 #include "boardfactory.h"
-#include "draughtsboard.h"
-#include "draughtsreferee.h"
 #include "aiwokboard.h"
 #include "almostboard.h"
 #include "amazonboard.h"
@@ -163,31 +161,13 @@ ClassRegistry<Board>* BoardFactory::registry()
 	return registry;
 }
 
-/*!
- * Registers the draughts variants. This is not done with REGISTER_BOARD, because
- * the library that has them is only loaded when the program is running.
- */
-static void registerDraughts()
-{
-	static const bool isRegistered = []()
-	{
-		const QStringList variants = DraughtsReferee::variants();
-		for (const QString& variant : variants)
-			BoardFactory::registry()->add([=]() { return new DraughtsBoard(variant); }, variant);
-		return true;
-	}();
-	Q_UNUSED(isRegistered);
-}
-
 Board* BoardFactory::create(const QString& variant)
 {
-	registerDraughts();
 	return registry()->create(variant);
 }
 
 QStringList BoardFactory::variants()
 {
-	registerDraughts();
 	return registry()->items().keys();
 }
 

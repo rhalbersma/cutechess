@@ -104,18 +104,38 @@ bool EngineInstaller::fail(const QString& message)
 	return false;
 }
 
-bool EngineInstaller::loadCatalog(const QString& fileName, const QString& platform)
+const EngineInstaller::Entry* EngineInstaller::find(const QString& id) const
 {
-	m_entries.clear();
+	const auto it = std::find_if(m_entries.cbegin(), m_entries.cend(), [&](const Entry& entry)
+	{
+		return entry.id.compare(id, Qt::CaseInsensitive) == 0;
+	});
+	return it == m_entries.cend() ? nullptr : &*it;
+}
+
+bool EngineInstaller::loadCatalog(const QString& fileName,
+				  const QString& folder,
+				  const QString& platform)
+{
 	m_error.clear();
 	const QVariantList list = readList(fileName, m_error);
 	if (!m_error.isEmpty())
 		return false;
 
-	static const QStringList kinds({"archive", "file", "setup", "dam"});
+	static const QStringList kinds({"archive", "file", "setup", "other"});
 	for (const QVariant& item : list)
 	{
 		const QVariantMap map = item.toMap();
+		const QVariantMap program = map["installer"].toMap();
+		QStringList installer = program["arguments"].toStringList();
+		if (!program["command"].toString().isEmpty())
+		{
+			QString command = QDir(folder).absoluteFilePath(program["command"].toString());
+			// On Windows the name doesn't need its suffix
+			if (!QFile::exists(command) && QFile::exists(command + ".exe"))
+				command += ".exe";
+			installer.prepend(command);
+		}
 		const Entry entry = {
 			map["id"].toString(),
 			map["version"].toString(),
@@ -125,20 +145,22 @@ bool EngineInstaller::loadCatalog(const QString& fileName, const QString& platfo
 			map["url"].toString(),
 			map["sha256"].toString().toLower(),
 			map["kind"].toString(),
+			installer,
 			map["engine"].toMap(),
 			map["uses"].toMap()
 		};
 		// The first two become the name of a folder.
-		const QString folder = entry.id + entry.version;
+		const QString name = entry.id + entry.version;
 		if (entry.id.isEmpty() || entry.version.isEmpty()
-		||  folder.contains('/') || folder.contains('\\') || folder.contains("..")
+		||  name.contains('/') || name.contains('\\') || name.contains("..")
 		||  !QUrl(entry.url).isValid() || entry.url.isEmpty()
 		||  !kinds.contains(entry.kind)
+		||  (entry.kind == "other" && program["command"].toString().isEmpty())
 		||  entry.engine["name"].toString().isEmpty()
 		||  entry.engine["command"].toString().isEmpty())
 			return fail(tr("Engine \"%1\" in %2 is not complete")
 				    .arg(entry.id, QDir::toNativeSeparators(fileName)));
-		if (map["platform"].toString() == platform)
+		if (map["platform"].toString() == platform && find(entry.id) == nullptr)
 			m_entries << entry;
 	}
 	return true;
@@ -212,9 +234,8 @@ bool EngineInstaller::unpack(const Entry& entry,
 				      "/CURRENTUSER", "/DIR=" + nativeFolder});
 	else
 	{
-		// Its setup program needs somebody to click it through.
-		const QString bridge = QDir(QCoreApplication::applicationDirPath()).filePath("dam22_bridge.exe");
-		code = run(bridge, {"-install", nativeFile, nativeFolder});
+		const QStringList files({nativeFile, nativeFolder});
+		code = run(entry.installer.first(), entry.installer.mid(1) + files);
 	}
 
 	if (code < 0)
@@ -260,12 +281,7 @@ bool EngineInstaller::configure(const QVariantMap& engine)
 
 bool EngineInstaller::install(const QString& id)
 {
-	const Entry* entry = nullptr;
-	for (const Entry& e : std::as_const(m_entries))
-	{
-		if (e.id.compare(id, Qt::CaseInsensitive) == 0)
-			entry = &e;
-	}
+	const Entry* entry = find(id);
 	if (entry == nullptr)
 		return fail(tr("There is no engine \"%1\" in the catalog for this computer").arg(id));
 
@@ -296,10 +312,7 @@ bool EngineInstaller::install(const QString& id)
 			continue;
 		if (!install(it.value().toString()))
 			return false;
-		const auto owner = std::find_if(m_entries.cbegin(), m_entries.cend(), [&](const Entry& e)
-		{
-			return e.id == it.value().toString();
-		});
+		const Entry* owner = find(it.value().toString());
 		const QDir other(QDir(m_folder).filePath(owner->id + "-" + owner->version));
 		if (!QFile::copy(other.filePath(it.key()), folder.filePath(it.key())))
 			return fail(tr("%1 has no file %2").arg(QDir::toNativeSeparators(other.path()), it.key()));
