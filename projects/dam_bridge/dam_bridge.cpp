@@ -162,13 +162,6 @@ class Job
 			return process.handle != nullptr && IsProcessInJob(process.handle, m_job.handle, &result) && result;
 		}
 
-		bool isEmpty() const
-		{
-			JOBOBJECT_BASIC_ACCOUNTING_INFORMATION info = {};
-			QueryInformationJobObject(m_job.handle, JobObjectBasicAccountingInformation, &info, sizeof(info), nullptr);
-			return info.ActiveProcesses == 0;
-		}
-
 	private:
 		HiddenDesktop m_desktop;
 		CloseHandleOf m_job;
@@ -418,14 +411,20 @@ void install(const std::wstring& setup, const std::wstring& folder)
 
 	const ULONGLONG end = GetTickCount64() + s_installTimeout;
 	std::pair<HWND, std::wstring> last;
-	while (!job.isEmpty())
+	// It ends after the program that it unpacks and runs.
+	while (WaitForSingleObject(process.hProcess, 100) == WAIT_TIMEOUT)
 	{
 		if (GetTickCount64() > end)
 			fail(L"the setup program of Dam does not go on");
-		Sleep(100);
 		for (HWND window : windowsOf(job))
 		{
 			const std::pair<HWND, std::wstring> page(window, textOf(window));
+			// The only question is whether to use a folder that exists.
+			if (HWND yes = classOf(window) == L"#32770" ? GetDlgItem(window, IDYES) : nullptr)
+			{
+				PostMessageW(yes, BM_CLICK, 0, 0);
+				continue;
+			}
 			if (classOf(window) == L"#32770")
 				fail(L"the setup program of Dam says: " + messageOf(window));
 			if (classOf(window) != L"TWizardForm" || page == last)
