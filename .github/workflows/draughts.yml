@@ -9,7 +9,6 @@ on:
       - .github/workflows/draughts.yml
       - dist/draughts/**
       - projects/cli/catalog.json
-      - projects/dam_bridge/**
       - projects/lib/src/engineinstaller.*
   workflow_dispatch:
 

@@ -213,7 +213,7 @@ add_dependencies(cli lib)
 
 if(WIN32)
 	# Alone, without Qt, and for a computer that only has the program
-	add_executable(dam_bridge projects/dam_bridge/dam_bridge.cpp)
+	add_executable(dam_bridge dist/draughts/dam_bridge.cpp)
 	set_target_properties(dam_bridge PROPERTIES
 		AUTOMOC OFF
 		AUTORCC OFF
