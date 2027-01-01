@@ -692,6 +692,7 @@ class LIB_EXPORT Tournament : public QObject
 		};
 
 		QString resultsForSides(int index) const;
+		QString normalizedElo() const;
 
 		GameManager* m_gameManager;
 		ChessGame* m_lastGame;

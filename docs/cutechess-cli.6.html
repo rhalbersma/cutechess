@@ -282,7 +282,8 @@
     <code class="Cm">elo0</code>=<var class="Ar">E0</var>
     <code class="Cm">elo1</code>=<var class="Ar">E1</var>
     <code class="Cm">alpha</code>=<var class="Ar">&#x03B1;</var>
-    <code class="Cm">beta</code>=<var class="Ar">&#x03B2;</var></dt>
+    <code class="Cm">beta</code>=<var class="Ar">&#x03B2;</var>
+    [<code class="Cm">model</code>=<var class="Ar">model</var>]</dt>
   <dd>Use a Sequential Probability Ratio Test as a termination criterion for the
       match.
     <p class="Pp">This option should only be used in matches between two players
@@ -296,6 +297,12 @@
     <p class="Pp">The match is stopped if either H0 or H1 is accepted or if the
         maximum number of games set by <code class="Fl">-rounds</code> and / or
         <code class="Fl">-games</code> is reached.</p>
+    <p class="Pp"><var class="Ar">model</var> is what <var class="Ar">E0</var>
+        and <var class="Ar">E1</var> stand for: <code class="Cm">bayesian</code>
+        for ELO (default), or <code class="Cm">normalized</code> for normalized
+        ELO, which is the average score above 50% divided by the standard
+        deviation of a game's score. The number of games that a test takes then
+        doesn't depend on the draw rate.</p>
   </dd>
   <dt id="ratinginterval"><a class="permalink" href="#ratinginterval"><code class="Fl">-ratinginterval</code></a>
     <var class="Ar">n</var></dt>

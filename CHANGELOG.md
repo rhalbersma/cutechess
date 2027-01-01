@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- SPRT with bounds in normalized Elo: `-sprt` with `model=normalized`
+- The results of a match between two players have the normalized Elo difference
+
 ### Fixed
 
 ### Changed

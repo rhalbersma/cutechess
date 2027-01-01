@@ -260,7 +260,7 @@ Multiply the number of rounds to play by
 .Ar n .
 For two-player tournaments this option should be used to set the total
 number of games to play.
-.It Fl sprt Cm elo0 Ns = Ns Ar E0 Cm elo1 Ns = Ns Ar E1 Cm alpha Ns = Ns Ar \(*a Cm beta Ns = Ns Ar \(*b
+.It Fl sprt Cm elo0 Ns = Ns Ar E0 Cm elo1 Ns = Ns Ar E1 Cm alpha Ns = Ns Ar \(*a Cm beta Ns = Ns Ar \(*b Oo Cm model Ns = Ns Ar model Oc
 Use a Sequential Probability Ratio Test as a termination criterion for the
 match.
 .Pp
@@ -287,6 +287,19 @@ of games set by
 and / or
 .Fl games
 is reached.
+.Pp
+.Ar model
+is what
+.Ar E0
+and
+.Ar E1
+stand for:
+.Cm bayesian
+for ELO (default), or
+.Cm normalized
+for normalized ELO, which is the average score above 50% divided by the
+standard deviation of a game's score.
+The number of games that a test takes then doesn't depend on the draw rate.
 .It Fl ratinginterval Ar n
 Set the interval for printing the ratings to
 .Ar n

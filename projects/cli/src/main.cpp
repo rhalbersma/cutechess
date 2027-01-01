@@ -431,16 +431,28 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// SPRT-based stopping rule
 		else if (name == "-sprt")
 		{
-			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta");
+			QMap<QString, QString> params = option.toMap("elo0|elo1|alpha|beta|model=bayesian");
 			bool sprtOk[4];
 			double elo0 = params["elo0"].toDouble(sprtOk);
 			double elo1 = params["elo1"].toDouble(sprtOk + 1);
 			double alpha = params["alpha"].toDouble(sprtOk + 2);
 			double beta = params["beta"].toDouble(sprtOk + 3);
 
+			bool normalized = params["model"] == "normalized";
+
 			ok = (sprtOk[0] && sprtOk[1] && sprtOk[2] && sprtOk[3]);
+			if (ok && !normalized && params["model"] != "bayesian")
+			{
+				qWarning("Invalid value for the model parameter of -sprt: \"%s\"",
+					 qUtf8Printable(params["model"]));
+				ok = false;
+			}
 			if (ok)
-				tournament->sprt()->initialize(elo0, elo1, alpha, beta);
+			{
+				tournament->sprt()->initialize(elo0, elo1, alpha, beta,
+							       normalized ? Sprt::NormalizedModel
+									  : Sprt::BayesianModel);
+			}
 		}
 		// Interval for rating list updates
 		else if (name == "-ratinginterval")

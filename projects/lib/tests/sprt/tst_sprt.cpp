@@ -1,4 +1,5 @@
 #include <QtTest/QTest>
+#include <normalizedelo.h>
 #include <sprt.h>
 
 
@@ -9,6 +10,9 @@ class tst_Sprt: public QObject
 	private slots:
 		void sprt_data() const;
 		void sprt();
+		void normalizedElo();
+		void normalizedLlr_data() const;
+		void normalizedLlr();
 
 	private:
 		bool fuzzyCompare(double val1, double val2);
@@ -98,6 +102,40 @@ void tst_Sprt::sprt()
 	QVERIFY(fuzzyCompare(status.llr, llr));
 	QVERIFY(fuzzyCompare(status.lBound, lbound));
 	QVERIFY(fuzzyCompare(status.uBound, ubound));
+}
+
+void tst_Sprt::normalizedElo()
+{
+	// An average of 0.01439 above 50% is 10 Elo
+	NormalizedElo noDraws({ 485613, 0, 514387 });
+	QVERIFY(fuzzyCompare(noDraws.diff(), 10.0));
+	NormalizedElo manyDraws({ 35613, 900000, 64387 });
+	QVERIFY(fuzzyCompare(manyDraws.diff(), 31.74));
+	QVERIFY(fuzzyCompare(manyDraws.errorMargin(), 0.68));
+}
+
+void tst_Sprt::normalizedLlr_data() const
+{
+	QTest::addColumn<QVector<int>>("counts");
+	QTest::addColumn<double>("elo0");
+	QTest::addColumn<double>("elo1");
+	QTest::addColumn<double>("llr");
+
+	// From a separate program for the same formulas
+	QTest::newRow("games") << QVector<int>{ 1351, 2942, 1477 } << 0.0 << 10.0 << 2.790;
+	QTest::newRow("negative") << QVector<int>{ 1351, 2942, 1477 } << -5.0 << 30.0 << -2.754;
+	QTest::newRow("many draws") << QVector<int>{ 60, 4000, 120 } << 0.0 << 10.0 << 6.619;
+	QTest::newRow("only draws") << QVector<int>{ 0, 10000, 0 } << 0.0 << 10.0 << -7.041;
+}
+
+void tst_Sprt::normalizedLlr()
+{
+	QFETCH(QVector<int>, counts);
+	QFETCH(double, elo0);
+	QFETCH(double, elo1);
+	QFETCH(double, llr);
+
+	QVERIFY(fuzzyCompare(NormalizedElo(counts).llr(elo0, elo1), llr));
 }
 
 QTEST_MAIN(tst_Sprt)

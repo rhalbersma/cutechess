@@ -123,7 +123,7 @@ Options:
   -rounds N		Multiply the number of rounds to play by N.
 			For two-player tournaments this option should be used
 			to set the total number of games to play.
-  -sprt elo0=ELO0 elo1=ELO1 alpha=ALPHA beta=BETA
+  -sprt elo0=ELO0 elo1=ELO1 alpha=ALPHA beta=BETA [model=MODEL]
 			Use a Sequential Probability Ratio Test as a termination
 			criterion for the match. This option should only be used
 			in matches between two players to test if engine A is
@@ -135,6 +135,12 @@ Options:
 			[ELO0, ELO1] are ALPHA and BETA. The match is stopped if
 			either H0 or H1 is accepted or if the maximum number of
 			games set by '-rounds' and/or '-games' is reached.
+			MODEL is what ELO0 and ELO1 stand for: 'bayesian' for
+			Elo (default), or 'normalized' for normalized Elo,
+			which is the average score above 50% divided by the
+			standard deviation of a game's score. The number of
+			games that a test takes then doesn't depend on the
+			draw rate.
   -ratinginterval N	Set the interval for printing the ratings to N games.
   -outcomeinterval N	Set the interval for printing outcomes to N games.
   -debug		Display all engine input and output

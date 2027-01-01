@@ -29,6 +29,7 @@
 #include "openingsuite.h"
 #include "openingbook.h"
 #include "sprt.h"
+#include "normalizedelo.h"
 #include "elo.h"
 
 
@@ -949,6 +950,15 @@ QString Tournament::resultsForSides(int index) const
 	return ret;
 }
 
+QString Tournament::normalizedElo() const
+{
+	const TournamentPlayer& player(playerAt(0));
+	const NormalizedElo games({ player.losses(), player.draws(), player.wins() });
+	return tr("\nNormalized Elo: %1 +/- %2")
+		.arg(games.diff(), 0, 'f', 1)
+		.arg(games.errorMargin(), 0, 'f', 1);
+}
+
 QString Tournament::results() const
 {
 	QMultiMap<qreal, RankingData> ranking;
@@ -973,6 +983,7 @@ QString Tournament::results() const
 				.arg(elo.errorMargin(), 0, 'f', 1)
 				.arg(elo.LOS(), 0, 'f', 1)
 				.arg(elo.drawRatio() * 100, 0, 'f', 1);
+			ret += normalizedElo();
 			break;
 		}
 
