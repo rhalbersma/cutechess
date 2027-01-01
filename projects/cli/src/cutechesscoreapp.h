@@ -33,7 +33,9 @@ class CuteChessCoreApplication : public QCoreApplication
 		CuteChessCoreApplication(int& argc, char* argv[]);
 		virtual ~CuteChessCoreApplication();
 
-		QString configPath();
+		static QString configPath();
+		/*! The engine configuration file: one in the current folder goes first. */
+		static QString engineFile();
 		EngineManager* engineManager();
 		GameManager* gameManager();
 		static CuteChessCoreApplication* instance();

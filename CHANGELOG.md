@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Engines for CheckerBoard, `proto=cb`, with the DLL as the command
 - Programs that wait for a DamExchange connection, `proto=dxp`, with a host and a
   port or a serial port as the command
+- `-install`, which installs draughts engines from the websites of their authors
+- `arguments` in the engine configuration file
 - `moveoverhead`, the time to keep back for each move of a draughts engine
 - Reading and writing PDN games, and draughts positions in EPD files
 

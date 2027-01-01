@@ -7,6 +7,9 @@ Options:
   -help 		Display this information
   -version		Display the version number
   -engines		Display a list of configured engines and exit
+  -install [NAME]...	Install the engines NAME from the websites of their
+			authors, and add them to the configured engines. Without
+			NAME, display the engines that can be installed
   -engine OPTIONS	Add an engine defined by OPTIONS to the tournament
   -each OPTIONS		Apply OPTIONS to each engine in the tournament
   -variant VARIANT	Set the chess variant to VARIANT, which can be one of:

@@ -280,6 +280,14 @@ DESCRIPTION
      -engines
 	     Display a list of configured engines and exit.
 
+     -install [name ...]
+	     Install engines from the websites of their authors and exit.
+	     Each engine gets a folder of its own in the folder engines beside
+	     the engine configuration file, and a place in that file.  A
+	     download that is not the one that catalog.json has the checksum of
+	     is refused.  Without a name, display the engines that can be
+	     installed.
+
    Engine Options
      conf=arg
 	     Use an engine with the name arg from engine configuration file.

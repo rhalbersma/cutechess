@@ -68,6 +68,7 @@ EngineConfiguration::EngineConfiguration(const QVariant& variant)
 	setWorkingDirectory(map["workingDirectory"].toString());
 	setStderrFile(map["stderrFile"].toString());
 	setProtocol(map["protocol"].toString());
+	setArguments(map["arguments"].toStringList());
 
 	bool ok = true;
 	if (map.contains("moveOverhead"))
@@ -181,6 +182,8 @@ QVariant EngineConfiguration::toVariant() const
 	map.insert("workingDirectory", m_workingDirectory);
 	map.insert("stderrFile", m_stderrFile);
 	map.insert("protocol", m_protocol);
+	if (!m_arguments.isEmpty())
+		map.insert("arguments", m_arguments);
 	map.insert("timeoutScaleFactor", m_timeoutScale);
 	if (m_moveOverhead >= 0)
 		map.insert("moveOverhead", m_moveOverhead);

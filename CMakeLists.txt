@@ -38,6 +38,7 @@ add_library(lib STATIC
 	projects/lib/src/board/draughtsreferee.cpp
 	projects/lib/src/cbengine.cpp
 	projects/lib/src/dxpengine.cpp
+	projects/lib/src/engineinstaller.cpp
 	projects/lib/src/hubengine.cpp
 	projects/lib/src/timemanager.cpp
 	projects/lib/src/board/twokingseachboard.cpp
@@ -196,6 +197,7 @@ add_executable(cli
 )
 
 set_target_properties(cli PROPERTIES OUTPUT_NAME cutechess-cli)
+configure_file(projects/cli/catalog.json catalog.json COPYONLY)
 
 target_link_libraries(cli Qt::Core Qt::Core5Compat)
 target_link_libraries(cli lib)
@@ -312,6 +314,7 @@ if(WITH_TESTS)
 	add_unit_test(timemanager projects/lib/tests/timemanager/tst_timemanager.cpp)
 	add_unit_test(cbengine projects/lib/tests/cbengine/tst_cbengine.cpp)
 	add_unit_test(dxpengine projects/lib/tests/dxpengine/tst_dxpengine.cpp)
+	add_unit_test(engineinstaller projects/lib/tests/engineinstaller/tst_engineinstaller.cpp)
 	add_unit_test(mersenne projects/lib/tests/mersenne/tst_mersenne.cpp)
 	add_unit_test(tournamentplayer projects/lib/tests/tournamentplayer/tst_tournamentplayer.cpp)
 	add_unit_test(tournamentpair projects/lib/tests/tournamentpair/tst_tournamentpair.cpp)
@@ -326,6 +329,7 @@ if(WITH_TESTS)
 endif()
 
 install(TARGETS cli DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
+install(FILES projects/cli/catalog.json DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
 install(TARGETS gui DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT Runtime)
 install(FILES dist/linux/cutechess.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications COMPONENT Runtime)
 install(FILES projects/gui/res/icons/cutechess_64x64.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/64x64/apps/ RENAME cutechess.png COMPONENT Runtime)

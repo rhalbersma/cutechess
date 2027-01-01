@@ -23,6 +23,7 @@
 #include <QLoggingCategory>
 #include <QTextStream>
 #include <QStringList>
+#include <QDir>
 #include <QFile>
 #include <QMetaType>
 #include <QSysInfo>
@@ -36,6 +37,7 @@
 #include <board/boardfactory.h>
 #include <dxpengine.h>
 #include <enginefactory.h>
+#include <engineinstaller.h>
 #include <enginetextoption.h>
 #include <openingsuite.h>
 #include <sprt.h>
@@ -800,6 +802,51 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 	return match;
 }
 
+// Without names it says which engines there are.
+int installEngines(const QStringList& names, QTextStream& out)
+{
+	QString catalog("catalog.json");
+	if (!QFile::exists(catalog))
+		catalog = QDir(CuteChessCoreApplication::applicationDirPath()).filePath(catalog);
+
+	EngineInstaller installer(CuteChessCoreApplication::engineFile());
+	if (!installer.loadCatalog(catalog))
+	{
+		qWarning("%s", qUtf8Printable(installer.errorString()));
+		return 1;
+	}
+
+	if (names.isEmpty())
+	{
+		for (const auto& entry : installer.entries())
+		{
+			out << entry.id.leftJustified(24) << entry.version.leftJustified(12)
+			    << entry.variants.join(", ") << '\n'
+			    << "    " << entry.website << '\n';
+			if (!entry.needs.isEmpty())
+				out << "    needs " << entry.needs << '\n';
+		}
+		return 0;
+	}
+
+	int result = 0;
+	for (const auto& name : names)
+	{
+		if (installer.install(name))
+		{
+			out << "Installed " << installer.engineName() << ", use it with -engine conf=\""
+			    << installer.engineName() << "\"" << '\n';
+			out.flush();
+		}
+		else
+		{
+			qWarning("%s", qUtf8Printable(installer.errorString()));
+			result = 1;
+		}
+	}
+	return result;
+}
+
 } // anonymous namespace
 
 int main(int argc, char* argv[])
@@ -843,6 +890,8 @@ int main(int argc, char* argv[])
 
 			return 0;
 		}
+		else if (arg == "--install" || arg == "-install")
+			return installEngines(arguments.mid(arguments.indexOf(arg) + 1), out);
 		else if (arg == "--help" || arg == "-help")
 		{
 			QFile file(":/help.txt");

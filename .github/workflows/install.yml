@@ -1,0 +1,63 @@
+name: install engines
+# The downloads come from the websites of the authors, so only when something about them changes.
+on:
+  push:
+    branches: [ draughts ]
+    paths:
+      - .github/workflows/install.yml
+      - projects/cli/catalog.json
+      - projects/lib/src/engineinstaller.*
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+    install:
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+              with:
+                persist-credentials: false
+
+            - name: install qt 6.x
+              uses: jurplel/install-qt-action@48d3ad6db93f3627c8ee7a0454bc6f3744f7e730 # v4.3.1
+              with:
+                version: 6.8.3
+                modules: 'qt5compat'
+
+            - name: build the command line program
+              shell: pwsh
+              run: |
+                  cmake -S . -B build
+                  cmake --build build --config Release --target cli
+
+            - name: install the engines
+              shell: pwsh
+              run: |
+                  New-Item -ItemType Directory "my engines" | Set-Location
+                  $program = "../build/Release/cutechess-cli.exe"
+                  Copy-Item ../build/catalog.json .
+                  & $program -install
+                  # Not Dam, which has a setup program to click through.
+                  & $program -install scan kingsrow-international anadam tavola cake kingsrow guinn darkhorse
+                  if ($LASTEXITCODE) { exit 1 }
+                  Get-Content engines.json
+                  foreach ($engine in Get-Content engines.json -Raw | ConvertFrom-Json) {
+                      if (-not (Test-Path $engine.command)) { throw "$($engine.name) is not there" }
+                  }
+
+            - name: run those that speak Hub
+              shell: pwsh
+              working-directory: my engines
+              run: |
+                  foreach ($engine in Get-Content engines.json -Raw | ConvertFrom-Json) {
+                      if ($engine.protocol -ne "hub") { continue }
+                      Push-Location $engine.workingDirectory
+                      $answer = "hub`nquit`n" | & $engine.command @($engine.arguments)
+                      Pop-Location
+                      if (-not ($answer -match "^(wait|id )")) { throw "$($engine.name) does not answer" }
+                      $answer | Select-Object -First 1
+                  }

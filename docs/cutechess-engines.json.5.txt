@@ -111,6 +111,9 @@ ENGINE CONFIGURATION
 
      Other available options for an engine configuration are:
 
+     arguments : array
+	     The arguments of the engine command, as strings.
+
      workingDirectory : string
 	     The working directory of the engine.
 

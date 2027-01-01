@@ -45,10 +45,7 @@ CuteChessCoreApplication::CuteChessCoreApplication(int& argc, char* argv[])
 	qInstallMessageHandler(CuteChessCoreApplication::messageHandler);
 
 	// Load the engines
-	QString configFile("engines.json");
-	if (!QFile::exists(configFile))
-		configFile = configPath() + "/" + configFile;
-	engineManager()->loadEngines(configFile);
+	engineManager()->loadEngines(engineFile());
 }
 
 CuteChessCoreApplication::~CuteChessCoreApplication()
@@ -80,6 +77,13 @@ void CuteChessCoreApplication::messageHandler(QtMsgType type,
 			context.file, context.line, context.function);
 		abort();
 	}
+}
+
+QString CuteChessCoreApplication::engineFile()
+{
+	const QString here("engines.json");
+	const QString shared = configPath() + "/" + here;
+	return !QFile::exists(here) && QFile::exists(shared) ? shared : here;
 }
 
 QString CuteChessCoreApplication::configPath()

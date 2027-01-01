@@ -470,6 +470,17 @@ Display the version information.
 Display help information.
 .It Fl engines
 Display a list of configured engines and exit.
+.It Fl install Op Ar name ...
+Install engines from the websites of their authors and exit.
+Each engine gets a folder of its own in the folder
+.Pa engines
+beside the engine configuration file, and a place in that file.
+A download that is not the one that
+.Pa catalog.json
+has the checksum of is refused.
+Without a
+.Ar name ,
+display the engines that can be installed.
 .El
 .Ss Engine Options
 .Bl -tag -width Ds

@@ -425,6 +425,14 @@
   <dd>Display help information.</dd>
   <dt id="engines"><a class="permalink" href="#engines"><code class="Fl">-engines</code></a></dt>
   <dd>Display a list of configured engines and exit.</dd>
+  <dt id="install"><a class="permalink" href="#install"><code class="Fl">-install</code></a>
+    [<var class="Ar">name ...</var>]</dt>
+  <dd>Install engines from the websites of their authors and exit. Each engine
+      gets a folder of its own in the folder <span class="Pa">engines</span>
+      beside the engine configuration file, and a place in that file. A download
+      that is not the one that <span class="Pa">catalog.json</span> has the
+      checksum of is refused. Without a <var class="Ar">name</var>, display the
+      engines that can be installed.</dd>
 </dl>
 <section class="Ss">
 <h2 class="Ss" id="Engine_Options"><a class="permalink" href="#Engine_Options">Engine
