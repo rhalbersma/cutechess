@@ -95,7 +95,7 @@ void tst_DxpEngine::startsDam()
 	QStringList arguments;
 	QVERIFY(DxpEngine::findBridge(dir.path(), command, arguments).contains("dam22_bridge"));
 
-	const QString bridge = QString(s_bridge).replace("dxp", "dam");
+	const QString bridge = QString(s_bridge).replace("dxp", "dam22");
 	QFile file(dir.filePath(bridge));
 	QVERIFY(file.open(QIODevice::WriteOnly));
 	QCOMPARE(DxpEngine::findBridge(dir.path(), command, arguments), QString());
