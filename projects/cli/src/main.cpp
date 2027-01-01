@@ -35,6 +35,7 @@
 #include <tournamentfactory.h>
 #include <board/boardfactory.h>
 #include <enginefactory.h>
+#include <plugin.h>
 #include <enginetextoption.h>
 #include <openingsuite.h>
 #include <sprt.h>
@@ -331,9 +332,10 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// Chess variant (default: standard chess)
 		else if (name == "-variant")
 		{
-			ok = Chess::BoardFactory::variants().contains(value.toString());
+			const QString variant(Plugin::variant(value.toString()));
+			ok = Chess::BoardFactory::variants().contains(variant);
 			if (ok)
-				tournament->setVariant(value.toString());
+				tournament->setVariant(variant);
 		}
 		else if (name == "-concurrency")
 		{
@@ -783,6 +785,9 @@ int main(int argc, char* argv[])
 			return 0;
 		}
 	}
+
+	Plugin::loadAll(CuteChessCoreApplication::applicationDirPath() + "/plugins");
+	Plugin::loadAll(app.configPath() + "/plugins");
 
 	s_match = parseMatch(arguments, &app);
 	if (s_match == nullptr)

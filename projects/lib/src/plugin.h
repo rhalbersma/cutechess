@@ -1,0 +1,90 @@
+/*
+    This file is part of Cute Chess.
+    Copyright (C) 2008-2018 Cute Chess authors
+
+    Cute Chess is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Cute Chess is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef PLUGIN_H
+#define PLUGIN_H
+
+#include <QCoreApplication>
+#include <QStringList>
+
+/*!
+ * \brief A game that Cute Chess doesn't know by itself.
+ *
+ * A plug-in is a folder with a file plugin.json, which names programs that come
+ * with it:
+ *
+ * \code
+ * {
+ *   "name": "Draughts",
+ *   "referee": { "command": "referee/dref" },
+ *   "protocols": {
+ *     "hub": { "command": "protocols/hub_bridge", "arguments": [] }
+ *   }
+ * }
+ * \endcode
+ *
+ * The referee knows the rules, see Referee. Each variant that it has becomes
+ * one of Cute Chess.
+ *
+ * A protocol is that of engines which don't speak UCI or Xboard. Its program is
+ * a bridge: it speaks UCI to Cute Chess, and gets the command line of the
+ * engine, which it starts, as its last arguments.
+ *
+ * Both are optional. A command is a path from the folder of the plug-in, or if
+ * there is no such file the name of a program that is installed.
+ */
+class LIB_EXPORT Plugin
+{
+	Q_DECLARE_TR_FUNCTIONS(Plugin)
+
+	public:
+		/*! A program that comes with a plug-in. */
+		struct Program
+		{
+			QString command;
+			QStringList arguments;
+		};
+
+		/*!
+		 * Loads all plug-ins that are in folders of their own in \a path.
+		 * It's not an error if there are none. A plug-in that doesn't work
+		 * gives a warning.
+		 */
+		static void loadAll(const QString& path);
+		/*!
+		 * Loads the plug-in in the folder \a path.
+		 * Returns true if successful; otherwise returns false and sets
+		 * \a error.
+		 */
+		static bool load(const QString& path, QString* error);
+		/*!
+		 * Returns the bridge for \a protocol. Its command is empty if the
+		 * protocol doesn't need one.
+		 */
+		static Program bridge(const QString& protocol);
+		/*!
+		 * Returns the name of the variant for which \a name is another name,
+		 * or \a name itself if it's not one of those.
+		 */
+		static QString variant(const QString& name);
+
+	private:
+		Plugin();
+};
+
+#endif // PLUGIN_H

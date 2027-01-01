@@ -23,7 +23,7 @@ EpdRecord::EpdRecord()
 {
 }
 
-bool EpdRecord::parse(QTextStream& stream)
+bool EpdRecord::parse(QTextStream& stream, int fieldCount)
 {
 	enum TokenType
 	{
@@ -36,7 +36,7 @@ bool EpdRecord::parse(QTextStream& stream)
 	m_operations.clear();
 
 	// Parse FEN
-	for (int i = 0; i < 4; i++)
+	for (int i = 0; i < (fieldCount > 0 ? fieldCount : 4); i++)
 	{
 		QString tmp;
 		stream >> tmp;
@@ -61,7 +61,8 @@ bool EpdRecord::parse(QTextStream& stream)
 		switch (c.toLatin1())
 		{
 		case '\n':
-			appendMoveCounters();
+			if (fieldCount == 0)
+				appendMoveCounters();
 			return true;
 		case ' ':
 		case '\t':
@@ -133,7 +134,8 @@ bool EpdRecord::parse(QTextStream& stream)
 			return false;
 		}
 	}
-	appendMoveCounters();
+	if (fieldCount == 0)
+		appendMoveCounters();
 	return true;
 }
 

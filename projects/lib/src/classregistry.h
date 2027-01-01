@@ -21,6 +21,7 @@
 
 #include <QString>
 #include <QMap>
+#include <functional>
 
 /*!
  * Registers a new class.
@@ -47,7 +48,7 @@ class ClassRegistry
 {
 	public:
 		/*! Typedef to the factory function. */
-		typedef T* (*Factory)(void);
+		typedef std::function<T*()> Factory;
 
 		/*!
 		 * Factory function for creating an object of type \a Subclass,

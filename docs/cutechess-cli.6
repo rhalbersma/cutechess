@@ -431,6 +431,8 @@ Redirect standard error output to file
 .Ar arg .
 .It Ic proto Ns = Ns Bq Cm uci | Cm xboard
 Set the chess protocol.
+Plug-ins can add others, see
+.Sx PLUG-INS .
 .It Ic tc Ns = Ns Bq Ar tcformat | Cm inf
 Set the time control.
 The format is moves/time+increment,
@@ -545,6 +547,20 @@ of rounds to play will be 30, and the total number of games 120.
 In each two-game encounter colors are switched between games and the
 same opening line is played in both games.
 .El
+.Sh PLUG-INS
+A plug-in adds variants of another game than chess, or protocols of engines
+that speak neither UCI nor Xboard.
+.Nm
+loads those in the folder
+.Pa plugins
+beside the program, and in the folder
+.Pa plugins
+beside the
+.Pa engines.json
+of the user.
+The file
+.Pa docs/plugins.md
+describes how to make one.
 .Sh SEE ALSO
 .Xr cutechess-engines.json 5
 .Sh AUTHORS

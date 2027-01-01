@@ -20,6 +20,7 @@
 #include <QDir>
 #include <QProcess>
 #include "enginefactory.h"
+#include "plugin.h"
 
 
 EngineBuilder::EngineBuilder(const EngineConfiguration& config)
@@ -83,7 +84,16 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 	}
 #endif // Q_OS_WIN32
 
-	process->start(cmd, m_config.arguments());
+	// A protocol of a plug-in has a bridge, which starts the engine
+	QStringList arguments(m_config.arguments());
+	const Plugin::Program bridge = Plugin::bridge(m_config.protocol());
+	if (!bridge.command.isEmpty())
+	{
+		arguments = bridge.arguments + QStringList(cmd) + arguments;
+		cmd = bridge.command;
+	}
+
+	process->start(cmd, arguments);
 
 	bool ok = process->waitForStarted();
 	if (!ok)

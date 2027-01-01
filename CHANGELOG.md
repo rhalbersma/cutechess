@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `cutechess-cli` loads plug-ins, which add games that Cute Chess doesn't know and protocols other than UCI and
+  Xboard. See [Plug-ins](docs/plugins.md).
+
 ### Fixed
 
 ### Changed

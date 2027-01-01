@@ -1,0 +1,178 @@
+/*
+    This file is part of Cute Chess.
+    Copyright (C) 2008-2018 Cute Chess authors
+
+    Cute Chess is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Cute Chess is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "plugin.h"
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMap>
+#include "board/boardfactory.h"
+#include "board/pluginboard.h"
+#include "enginefactory.h"
+#include "referee.h"
+#include "uciengine.h"
+
+namespace {
+
+QMap<QString, Plugin::Program>& bridges()
+{
+	static QMap<QString, Plugin::Program> bridges;
+	return bridges;
+}
+
+QMap<QString, QString>& aliases()
+{
+	static QMap<QString, QString> aliases;
+	return aliases;
+}
+
+Plugin::Program programFromJson(const QDir& dir, const QJsonValue& value)
+{
+	const QJsonObject object(value.toObject());
+	Plugin::Program program;
+	program.command = object["command"].toString();
+
+	// On Windows the name doesn't need its suffix
+	for (const char* suffix : {"", ".exe"})
+	{
+		const QFileInfo file(dir, program.command + suffix);
+		if (!program.command.isEmpty() && file.isFile())
+		{
+			program.command = file.absoluteFilePath();
+			break;
+		}
+	}
+
+	const QJsonArray arguments(object["arguments"].toArray());
+	for (const QJsonValue& argument : arguments)
+		program.arguments.append(argument.toString());
+	return program;
+}
+
+} // anonymous namespace
+
+void Plugin::loadAll(const QString& path)
+{
+	const QDir dir(path);
+	const auto folders = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+	for (const QString& folder : folders)
+	{
+		if (!dir.exists(folder + "/plugin.json"))
+			continue;
+
+		QString error;
+		if (!load(dir.absoluteFilePath(folder), &error))
+			qWarning("Cannot load plug-in %s: %s",
+				 qUtf8Printable(folder), qUtf8Printable(error));
+	}
+}
+
+bool Plugin::load(const QString& path, QString* error)
+{
+	const QDir dir(path);
+	QFile file(dir.filePath("plugin.json"));
+	if (!file.open(QIODevice::ReadOnly))
+	{
+		*error = file.errorString();
+		return false;
+	}
+
+	QJsonParseError parseError;
+	const QJsonObject json(QJsonDocument::fromJson(file.readAll(), &parseError).object());
+	if (json.isEmpty())
+	{
+		*error = tr("plugin.json: %1").arg(parseError.errorString());
+		return false;
+	}
+
+	// First everything that can fail, and then the registration
+	QList<Referee::Variant> variants;
+	const Program referee(programFromJson(dir, json["referee"]));
+	if (!referee.command.isEmpty())
+	{
+		Referee* r = Referee::instance(referee.command, referee.arguments);
+		if (!r->variants(&variants))
+		{
+			*error = r->errorString();
+			return false;
+		}
+	}
+	else if (json.contains("referee"))
+	{
+		*error = tr("plugin.json: the referee has no command");
+		return false;
+	}
+
+	QMap<QString, Program> protocols;
+	const QJsonObject object(json["protocols"].toObject());
+	for (auto it = object.begin(); it != object.end(); ++it)
+	{
+		const Program bridge(programFromJson(dir, it.value()));
+		if (bridge.command.isEmpty())
+		{
+			*error = tr("plugin.json: protocol %1 has no command").arg(it.key());
+			return false;
+		}
+		protocols[it.key()] = bridge;
+	}
+
+	// A plug-in can't replace what is there already
+	for (const Referee::Variant& variant : std::as_const(variants))
+	{
+		if (Chess::BoardFactory::variants().contains(variant.name))
+		{
+			qWarning("There is already a variant %s", qUtf8Printable(variant.name));
+			continue;
+		}
+		Chess::BoardFactory::registry()->add([variant, referee]() -> Chess::Board*
+		{
+			return new Chess::PluginBoard(variant, referee.command, referee.arguments);
+		}, variant.name);
+	}
+	for (const Referee::Variant& variant : std::as_const(variants))
+	{
+		for (const QString& alias : variant.aliases)
+		{
+			if (!Chess::BoardFactory::variants().contains(alias) && !aliases().contains(alias))
+				aliases()[alias] = variant.name;
+		}
+	}
+	for (auto it = protocols.constBegin(); it != protocols.constEnd(); ++it)
+	{
+		if (EngineFactory::protocols().contains(it.key()))
+		{
+			qWarning("There is already a protocol %s", qUtf8Printable(it.key()));
+			continue;
+		}
+		EngineFactory::registry()->add(&ClassRegistry<ChessEngine>::factory<UciEngine>, it.key());
+		bridges()[it.key()] = it.value();
+	}
+	return true;
+}
+
+Plugin::Program Plugin::bridge(const QString& protocol)
+{
+	return bridges().value(protocol);
+}
+
+QString Plugin::variant(const QString& name)
+{
+	return aliases().value(name, name);
+}

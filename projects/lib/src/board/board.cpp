@@ -679,6 +679,21 @@ bool Board::setFenString(const QString& fen)
 	return true;
 }
 
+void Board::setStartingFenString(const QString& fen)
+{
+	m_startingFen = fen;
+}
+
+int Board::epdFieldCount() const
+{
+	return 0;
+}
+
+QList< QPair<QString, QString> > Board::pgnTags() const
+{
+	return QList< QPair<QString, QString> >();
+}
+
 void Board::reset()
 {
 	setFenString(defaultFenString());
