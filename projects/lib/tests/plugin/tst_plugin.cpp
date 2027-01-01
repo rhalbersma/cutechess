@@ -34,6 +34,7 @@ class tst_Plugin: public QObject
 		void epd();
 		void refereeStops();
 		void bridge();
+		void engineDoesNotStart();
 };
 
 static QJsonObject program(const QString& command, const QString& argument)
@@ -255,6 +256,15 @@ void tst_Plugin::bridge()
 	QTRY_COMPARE(player->name(), QString("an engine with arguments"));
 	QTRY_VERIFY(player->supportsVariant("nim-misere"));
 	player->kill();
+}
+
+void tst_Plugin::engineDoesNotStart()
+{
+	const EngineConfiguration config("", NIM_PROGRAM, "uci");
+	QScopedPointer<ChessPlayer> player(EngineBuilder(config).create(nullptr, nullptr, nullptr, nullptr));
+	QVERIFY(player != nullptr);
+	QTRY_COMPARE(player->state(), ChessPlayer::Disconnected);
+	QCOMPARE(player->errorString(), QString("no engine"));
 }
 
 QTEST_MAIN(tst_Plugin)

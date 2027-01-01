@@ -598,6 +598,10 @@ void UciEngine::parseLine(const QString& line)
 
 	if (command == QLatin1String("info"))
 	{
+		// What an engine says before it ends is the reason, if it ends
+		const QLatin1String text("info string ");
+		if (state() == Starting && line.startsWith(text))
+			setError(line.mid(text.size()));
 		if (m_ignoreThinking)
 			return;
 

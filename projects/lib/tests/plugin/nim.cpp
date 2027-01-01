@@ -77,6 +77,12 @@ void referee(bool stops)
 
 void bridge(int argc, char* argv[])
 {
+	if (argc < 3)
+	{
+		std::cout << "info string no engine" << std::endl;
+		return;
+	}
+
 	std::string line;
 	while (std::getline(std::cin, line))
 	{
