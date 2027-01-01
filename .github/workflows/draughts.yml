@@ -9,6 +9,7 @@ on:
       - .github/workflows/draughts.yml
       - dist/draughts/**
       - projects/cli/catalog.json
+      - projects/dam_bridge/**
       - projects/lib/src/engineinstaller.*
   workflow_dispatch:
 
@@ -100,7 +101,7 @@ jobs:
               shell: bash
               run: |
                   cmake -S . -B build -DWITH_TESTS=OFF
-                  cmake --build build --config Release --target cli
+                  cmake --build build --config Release --target cli dam_bridge
 
             - name: get the bridges
               shell: bash
@@ -115,7 +116,7 @@ jobs:
                   echo "$LUDI_DREF_SHA256 *dref.zip" | sha256sum --check
                   7z x dref.zip > /dev/null
                   mkdir "$PACKAGE"
-                  cp build/Release/cutechess-draughts-cli.exe projects/cli/catalog.json "$PACKAGE"
+                  cp build/Release/{cutechess-draughts-cli,dam_bridge}.exe projects/cli/catalog.json "$PACKAGE"
                   cp ludi-dref-windows-x64/bin/ludi_dref.dll "$PACKAGE"
                   cp parts/bridges-x64/example.cb_bridge.exe "$PACKAGE/cb_bridge.exe"
                   cp parts/bridges-Win32/example.cb_bridge.exe "$PACKAGE/cb_bridge32.exe"

@@ -98,6 +98,8 @@ class LIB_EXPORT GameAdjudicator
 		Chess::Result result() const;
 
 	private:
+		void limitLength(const Chess::Board* board);
+
 		int m_drawMoveNum;
 		int m_drawMoveCount;
 		int m_drawScore;

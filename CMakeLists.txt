@@ -211,6 +211,19 @@ target_link_libraries(cli Qt::Core Qt::Core5Compat)
 target_link_libraries(cli lib)
 add_dependencies(cli lib)
 
+if(WIN32)
+	# Alone, without Qt, and for a computer that only has the program
+	add_executable(dam_bridge projects/dam_bridge/dam_bridge.cpp)
+	set_target_properties(dam_bridge PROPERTIES
+		AUTOMOC OFF
+		AUTORCC OFF
+		AUTOUIC OFF
+		CXX_STANDARD 17
+		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+	)
+	target_link_libraries(dam_bridge ws2_32 user32 advapi32)
+endif()
+
 add_executable(gui
 	projects/gui/src/boardview/graphicspiece.cpp
 	projects/gui/src/boardview/boardview.cpp

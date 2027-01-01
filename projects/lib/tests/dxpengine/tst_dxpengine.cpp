@@ -30,6 +30,7 @@ class tst_DxpEngine: public QObject
 		void findsTheBridge();
 		void refusesWhatIsNoPlace_data() const;
 		void refusesWhatIsNoPlace();
+		void startsDam();
 		void namesWhatIsMissing();
 		void checksTheTimeControl_data() const;
 		void checksTheTimeControl();
@@ -72,8 +73,8 @@ void tst_DxpEngine::refusesWhatIsNoPlace_data() const
 {
 	QTest::addColumn<QString>("command");
 
-	QTest::newRow("program") << "C:\\Dam22\\DAM.EXE";
-	QTest::newRow("program without a folder") << "dam.exe";
+	QTest::newRow("program") << "C:\\Damage\\DAMAGE.EXE";
+	QTest::newRow("program without a folder") << "damage.exe";
 	QTest::newRow("path") << "./dam";
 	QTest::newRow("port that is no number") << "localhost:dam";
 	QTest::newRow("port that is too high") << "localhost:65536";
@@ -85,6 +86,21 @@ void tst_DxpEngine::refusesWhatIsNoPlace()
 
 	QStringList arguments;
 	QVERIFY(DxpEngine::findBridge(QString(), command, arguments).contains("localhost:27531"));
+}
+
+void tst_DxpEngine::startsDam()
+{
+	QTemporaryDir dir;
+	QString command = dir.filePath("DAM.EXE");
+	QStringList arguments;
+	QVERIFY(DxpEngine::findBridge(dir.path(), command, arguments).contains("dam_bridge"));
+
+	const QString bridge = QString(s_bridge).replace("dxp", "dam");
+	QFile file(dir.filePath(bridge));
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	QCOMPARE(DxpEngine::findBridge(dir.path(), command, arguments), QString());
+	QCOMPARE(command, dir.filePath(bridge));
+	QCOMPARE(arguments, QStringList(QDir::toNativeSeparators(dir.filePath("DAM.EXE"))));
 }
 
 void tst_DxpEngine::namesWhatIsMissing()

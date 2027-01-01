@@ -91,6 +91,8 @@ void GameAdjudicator::addEval(const Chess::Board* board, const MoveEvaluation& e
 		m_resignScoreCount[side] = 0;
 		m_winScoreCount[side] = 0;
 
+		// Some engines never say how deep they think.
+		limitLength(board);
 		return;
 	}
 
@@ -142,13 +144,14 @@ void GameAdjudicator::addEval(const Chess::Board* board, const MoveEvaluation& e
 		return;
 	}
 
-	// Limit game length
+	limitLength(board);
+}
+
+void GameAdjudicator::limitLength(const Chess::Board* board)
+{
 	if (m_maxGameLength > 0
 	&&  board->plyCount() >= 2 * m_maxGameLength)
-	{
 		m_result = Chess::Result(Chess::Result::Adjudication, Chess::Side::NoSide, "maximal game length");
-		return;
-	}
 }
 
 void GameAdjudicator::resetDrawMoveCount()

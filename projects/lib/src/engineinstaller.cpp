@@ -17,6 +17,7 @@
 */
 
 #include "engineinstaller.h"
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -110,7 +111,7 @@ bool EngineInstaller::loadCatalog(const QString& fileName, const QString& platfo
 	if (!m_error.isEmpty())
 		return false;
 
-	static const QStringList kinds({"archive", "file", "setup", "wizard"});
+	static const QStringList kinds({"archive", "file", "setup", "dam"});
 	for (const QVariant& item : list)
 	{
 		const QVariantMap map = item.toMap();
@@ -209,13 +210,9 @@ bool EngineInstaller::unpack(const Entry& entry,
 				      "/CURRENTUSER", "/DIR=" + nativeFolder});
 	else
 	{
-		// It may need the rights of an administrator, which only
-		// the shell can ask for.
-#ifdef Q_OS_WIN
-		code = run(systemProgram("cmd"), {"/c", "start", "/wait", nativeFile});
-#else
-		code = run(fileName, QStringList());
-#endif
+		// Its setup program needs somebody to click it through.
+		const QString bridge = QDir(QCoreApplication::applicationDirPath()).filePath("dam_bridge.exe");
+		code = run(bridge, {"-install", nativeFile, nativeFolder});
 	}
 
 	if (code < 0)
@@ -274,11 +271,8 @@ bool EngineInstaller::install(const QString& id)
 	QVariantMap engine = entry->engine;
 	m_engineName = engine["name"].toString();
 
-	// The command of a program with a wizard is where it waits for a
-	// connection, and no file.
-	const bool hasFile = entry->kind != "wizard";
 	const QString command = folder.filePath(engine["command"].toString());
-	if (!hasFile || !QFile::exists(command))
+	if (!QFile::exists(command))
 	{
 		if (!QDir().mkpath(m_folder))
 			return fail(tr("Cannot make the folder %1").arg(QDir::toNativeSeparators(m_folder)));
@@ -289,18 +283,15 @@ bool EngineInstaller::install(const QString& id)
 		const QString fileName = temporary.filePath(QUrl(entry->url).fileName());
 		if (!download(*entry, fileName))
 			return false;
-		if (!unpack(*entry, fileName, hasFile ? folder.path() : temporary.path()))
+		if (!unpack(*entry, fileName, folder.path()))
 			return false;
-		if (hasFile && !QFile::exists(command))
+		if (!QFile::exists(command))
 			return fail(tr("%1 has no file %2").arg(entry->url, engine["command"].toString()));
 	}
 
-	if (hasFile)
-	{
-		engine["command"] = QDir::toNativeSeparators(command);
-		if (engine.contains("workingDirectory"))
-			engine["workingDirectory"] =
-				QDir::toNativeSeparators(folder.filePath(engine["workingDirectory"].toString()));
-	}
+	engine["command"] = QDir::toNativeSeparators(command);
+	if (engine.contains("workingDirectory"))
+		engine["workingDirectory"] =
+			QDir::toNativeSeparators(folder.filePath(engine["workingDirectory"].toString()));
 	return configure(engine);
 }

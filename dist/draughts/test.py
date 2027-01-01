@@ -95,9 +95,20 @@ def damexchange():
             process.kill()
 
 
+def dam():
+    install("dam")
+    openings = ("-openings", "file=ballots/international/2-move.epd", "format=epd", "order=random")
+    match(2, "-engine", "conf=Dam 2.2", "-engine", "conf=Scan 3.1", "-each", "tc=1:00", "-variant", "international",
+          "-maxmoves", 8, "-games", 2, "-repeat", *openings)
+    # Two at the same time, each with a port of its own
+    match(2, "-engine", "conf=Dam 2.2", "name=One", "-engine", "conf=Dam 2.2", "name=Other", "-each", "tc=1:00",
+          "-variant", "international", "-maxmoves", 8, "-games", 2, "-repeat", *openings)
+
+
 print(run("-version"))
 hub()
 if windows:
     checkerboard()
+    dam()
 damexchange()
 print("\nall is well")

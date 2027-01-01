@@ -51,8 +51,7 @@ class LIB_EXPORT EngineInstaller
 			/*!
 			 * What the download is: "archive", "file", "setup",
 			 * which is a program made with Inno Setup that installs
-			 * the engine, or "wizard", which is one that the user
-			 * has to click through.
+			 * the engine, or "dam", which is that of Dam 2.2.
 			 */
 			QString kind;
 			QVariantMap engine;	//!< For the configuration file.

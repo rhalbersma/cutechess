@@ -43,7 +43,13 @@ QString DxpEngine::findBridge(const QString& programs,
 	static const QRegularExpression address("^([^\\s:/\\\\]+)(?::([0-9]+))?$");
 
 	QStringList where;
-	if (serialPort.match(command).hasMatch())
+	QString name("dxp_bridge");
+	if (QFileInfo(command).fileName().compare("dam.exe", Qt::CaseInsensitive) == 0)
+	{
+		name = "dam_bridge";
+		where << QDir::toNativeSeparators(QFileInfo(command).absoluteFilePath());
+	}
+	else if (serialPort.match(command).hasMatch())
 	{
 		if (command.endsWith(':'))
 			command.chop(1);
@@ -56,14 +62,13 @@ QString DxpEngine::findBridge(const QString& programs,
 		if (!match.hasMatch() || port < 1 || port > 65535
 		||  command.endsWith(".exe", Qt::CaseInsensitive))
 			return tr("With protocol dxp the command is where the program waits, "
-				  "such as localhost:27531 or COM2, and not %1").arg(command);
+				  "such as localhost:27531 or COM2, or Dam's DAM.EXE, and not %1")
+			       .arg(command);
 		where << match.captured(1) << QString::number(port);
 	}
 
 #ifdef Q_OS_WIN
-	const QString name("dxp_bridge.exe");
-#else
-	const QString name("dxp_bridge");
+	name += ".exe";
 #endif
 	const QFileInfo bridge(QDir(programs), name);
 	if (!bridge.isFile())

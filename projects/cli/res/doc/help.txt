@@ -233,7 +233,8 @@ Engine options:
 			'dxp': A program that waits for a DamExchange
 			connection. The command is where: a host and a port,
 			such as localhost:27531, or a serial port, such as
-			COM2. It needs whole minutes for a game, as with
+			COM2. For Dam 2.2 it is the file DAM.EXE, which is
+			started and played with. It needs whole minutes for a game, as with
 			tc=5:00
   tc=TIMECONTROL	Set the time control to TIMECONTROL. The format is
 			moves/time+increment, where 'moves' is the number of

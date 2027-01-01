@@ -133,10 +133,10 @@
 		"variants": ["international"],
 		"url": "https://hjetten.home.xs4all.nl/dam227.exe",
 		"sha256": "31e5aca6425cf54ef6fd832d9d97ea6d3942b4a6a9fdf0d300df283abd77f1e3",
-		"kind": "wizard",
+		"kind": "dam",
 		"engine": {
 			"name": "Dam 2.2",
-			"command": "localhost:27531",
+			"command": "DAM.EXE",
 			"protocol": "dxp",
 			"options": [
 				{

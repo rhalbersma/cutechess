@@ -26,7 +26,7 @@ class TimeControl;
 /*!
  * \brief A program that waits for a connection of the DamExchange protocol.
  *
- * Cute Chess doesn't start that program. Behind a bridge, dxp_bridge, which
+ * Cute Chess doesn't start that program, unless it is Dam. Behind a bridge, dxp_bridge, which
  * speaks Hub, it plays the games that it is asked for.
  *
  * \sa http://www.mesander.nl/damexchange/edxpmain.htm
@@ -42,8 +42,10 @@ class LIB_EXPORT DxpEngine : public HubEngine
 		 * Finds the bridge to the program that waits at \a command.
 		 *
 		 * That is a host with or without a port, such as localhost:27531,
-		 * or a serial port, such as COM2 or /dev/ttyS0. The bridge is
-		 * taken from the folder \a programs. On success \a command is the
+		 * or a serial port, such as COM2 or /dev/ttyS0. Or it is the
+		 * file DAM.EXE of Dam 2.2, which has a bridge, dam_bridge, that
+		 * starts it and has it wait. The bridge is taken from the
+		 * folder \a programs. On success \a command is the
 		 * bridge, and \a arguments says where it connects to.
 		 *
 		 * Returns an error message, which is empty on success.

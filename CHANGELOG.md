@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Engines for CheckerBoard, `proto=cb`, with the DLL as the command
 - Programs that wait for a DamExchange connection, `proto=dxp`, with a host and a
   port or a serial port as the command
+- Dam 2.2, `proto=dxp` with its `DAM.EXE` as the command, which is started and has
+  nothing to click
 - `-install`, which installs draughts engines from the websites of their authors
 - `arguments` in the engine configuration file
 - `moveoverhead`, the time to keep back for each move of a draughts engine
@@ -28,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - `-debug` without an argument is accepted again
+- `-maxmoves` also ends games of engines that do not say how deep they think
 
 ## [1.5.1](https://github.com/cutechess/cutechess/releases/tag/v1.5.1) - 2026-06-14
 

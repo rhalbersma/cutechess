@@ -7,7 +7,7 @@ is a command line program: it has no board to look at.
 START
 
 1. Unpack the zip file in a folder of your own, not in "Program Files".
-2. Open that folder in the Explorer, type cmd in the address bar and press Enter.
+2. Open that folder in Explorer, type cmd in the address bar and press Enter.
 3. Type the commands below in the black window that opens. In a command, ^ at
    the end of a line says that it goes on at the next line.
 
@@ -39,8 +39,8 @@ The protocol is one of these:
 
   hub   engines for Hub; some need "arguments": ["hub"]
   cb    engines for CheckerBoard; the command is the DLL, of 32 or 64 bits
-  dxp   programs with DamExchange; the command is where the program waits, such
-        as localhost:27531 or COM2
+  dxp   Dam 2.2, with its DAM.EXE as the command, or a program that waits for a
+        DamExchange connection, at a command such as localhost:27531 or COM2
 
 
 A MATCH
@@ -84,26 +84,31 @@ engine has every option. Add -debug to see what an engine has.
 
 DAM 2.2
 
-Dam plays over DamExchange, so it has to run and wait before the match starts.
+Dam is a program with a window, made for people. Cute Chess starts it
+out of sight and answers what it asks, so you have nothing to click. It
+installs as the others do:
 
- 1. Install it. This opens its setup program, which you click through:
-      cutechess-draughts-cli -install dam
- 2. Start Dam.
- 3. Options > Properties > DamExchange: choose "TCP/IP port".
- 4. Game > DamExchange > Wait for connection. Windows may ask whether Dam may use
-    the network.
- 5. Start one game, with whole minutes and no increment:
-      cutechess-draughts-cli ^
-        -engine conf="Dam 2.2" -engine conf="Scan 3.1" ^
-        -each tc=5:00 -variant international -pgnout games.pdn
- 6. Dam asks whether you accept the game. Accept it.
+  cutechess-draughts-cli -install dam
 
-Dam stops waiting after each match, so do step 4 again for the next one.
+Dam needs whole minutes for a game, and no increment:
 
-To play more than one game without a click for each, connect Dam with a pair of
-virtual serial ports, such as COM1 and COM2. In Dam choose COM1, then
-Game > DamExchange > Activate connection, and the mode Player - Computer. In
-engines.json change the command of Dam into COM2.
+  cutechess-draughts-cli ^
+    -engine conf="Dam 2.2" -engine conf="Scan 3.1" ^
+    -each tc=5:00 -variant international ^
+    -openings file=ballots/international/2-move.epd format=epd order=random ^
+    -games 2 -repeat -rounds 5 -pgnout games.pdn
+
+It divides those minutes over 100 moves, which option.moves changes. It always
+thinks a second or so, so that games of one minute don't suit it. Your own
+settings of Dam stay as they are.
+
+
+OTHER PROGRAMS WITH DAMEXCHANGE
+
+Start such a program yourself and have it wait for a connection, which is often
+somewhere in its menu. Then the command is localhost:27531, in which 27531 is
+the port where it waits. If it asks whether you accept a game, accept it, and
+have the computer play.
 
 
 MORE
