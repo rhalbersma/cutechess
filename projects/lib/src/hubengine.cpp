@@ -193,8 +193,10 @@ void HubEngine::startGame()
 		if (m_hasVariants)
 			write("set-param name=variant value=" + variant);
 		write("init");
-		// What follows waits for the engine's answer, "ready".
-		ping(false);
+		// What follows waits for the engine's answer, "ready". That can
+		// take long, when the engine has to read endgame databases.
+		const int timeoutFactor = 10;
+		ping(false, timeoutFactor);
 		m_variant = variant;
 		m_isChanged = false;
 	}
