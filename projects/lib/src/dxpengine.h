@@ -43,7 +43,7 @@ class LIB_EXPORT DxpEngine : public HubEngine
 		 *
 		 * That is a host with or without a port, such as localhost:27531,
 		 * or a serial port, such as COM2 or /dev/ttyS0. Or it is the
-		 * file DAM.EXE of Dam 2.2, which has a bridge, dam_bridge, that
+		 * file DAM.EXE of Dam 2.2, which has a bridge, dam22_bridge, that
 		 * starts it and has it wait. The bridge is taken from the
 		 * folder \a programs. On success \a command is the
 		 * bridge, and \a arguments says where it connects to.

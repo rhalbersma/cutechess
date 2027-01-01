@@ -213,15 +213,15 @@ add_dependencies(cli lib)
 
 if(WIN32)
 	# Alone, without Qt, and for a computer that only has the program
-	add_executable(dam_bridge dist/draughts/dam_bridge.cpp)
-	set_target_properties(dam_bridge PROPERTIES
+	add_executable(dam22_bridge dist/draughts/dam22_bridge.cpp)
+	set_target_properties(dam22_bridge PROPERTIES
 		AUTOMOC OFF
 		AUTORCC OFF
 		AUTOUIC OFF
 		CXX_STANDARD 17
 		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
 	)
-	target_link_libraries(dam_bridge ws2_32 user32 advapi32)
+	target_link_libraries(dam22_bridge ws2_32 user32 advapi32)
 endif()
 
 add_executable(gui

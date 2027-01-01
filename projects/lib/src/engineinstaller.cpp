@@ -213,7 +213,7 @@ bool EngineInstaller::unpack(const Entry& entry,
 	else
 	{
 		// Its setup program needs somebody to click it through.
-		const QString bridge = QDir(QCoreApplication::applicationDirPath()).filePath("dam_bridge.exe");
+		const QString bridge = QDir(QCoreApplication::applicationDirPath()).filePath("dam22_bridge.exe");
 		code = run(bridge, {"-install", nativeFile, nativeFolder});
 	}
 

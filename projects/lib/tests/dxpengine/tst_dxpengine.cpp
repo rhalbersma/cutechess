@@ -93,7 +93,7 @@ void tst_DxpEngine::startsDam()
 	QTemporaryDir dir;
 	QString command = dir.filePath("DAM.EXE");
 	QStringList arguments;
-	QVERIFY(DxpEngine::findBridge(dir.path(), command, arguments).contains("dam_bridge"));
+	QVERIFY(DxpEngine::findBridge(dir.path(), command, arguments).contains("dam22_bridge"));
 
 	const QString bridge = QString(s_bridge).replace("dxp", "dam");
 	QFile file(dir.filePath(bridge));

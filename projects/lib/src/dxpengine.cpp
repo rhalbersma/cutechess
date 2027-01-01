@@ -46,7 +46,7 @@ QString DxpEngine::findBridge(const QString& programs,
 	QString name("dxp_bridge");
 	if (QFileInfo(command).fileName().compare("dam.exe", Qt::CaseInsensitive) == 0)
 	{
-		name = "dam_bridge";
+		name = "dam22_bridge";
 		where << QDir::toNativeSeparators(QFileInfo(command).absoluteFilePath());
 	}
 	else if (serialPort.match(command).hasMatch())

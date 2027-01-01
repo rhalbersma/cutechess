@@ -19,8 +19,8 @@
 /*
  * Does for Dam 2.2, by Harm Jetten, what its user would do by hand.
  *
- * usage: dam_bridge DAM.EXE [OPTION]...
- *        dam_bridge -install SETUP.EXE FOLDER
+ * usage: dam22_bridge DAM.EXE [OPTION]...
+ *        dam22_bridge -install SETUP.EXE FOLDER
  *
  * The first starts Dam, has it wait for a DamExchange connection and accepts
  * the games that it is asked for. Dam plays them through dxp_bridge, in the
@@ -99,7 +99,7 @@ class HiddenDesktop
 {
 	public:
 		HiddenDesktop()
-			: m_name(L"cutechess_dam_bridge_" + std::to_wstring(GetCurrentProcessId())),
+			: m_name(L"cutechess_dam22_bridge_" + std::to_wstring(GetCurrentProcessId())),
 			  m_desktop(CreateDesktopW(m_name.c_str(), nullptr, nullptr, 0, GENERIC_ALL, nullptr))
 		{
 			if (m_desktop == nullptr || !SetThreadDesktop(m_desktop))
@@ -227,7 +227,7 @@ class OwnPort
 {
 	public:
 		explicit OwnPort(unsigned short port)
-			: m_mutex(CreateMutexW(nullptr, FALSE, L"Local\\cutechess_dam_bridge"))
+			: m_mutex(CreateMutexW(nullptr, FALSE, L"Local\\cutechess_dam22_bridge"))
 		{
 			// One at a time, as all Dams have the same settings
 			WaitForSingleObject(m_mutex.handle, INFINITE);
@@ -451,8 +451,8 @@ int wmain(int argc, wchar_t* argv[])
 	const bool isInstall = !arguments.empty() && arguments[0] == L"-install";
 	if (isInstall ? arguments.size() != 3 : arguments.empty())
 	{
-		std::fprintf(stderr, "usage: dam_bridge DAM.EXE [OPTION]...\n"
-				     "       dam_bridge -install SETUP.EXE FOLDER\n");
+		std::fprintf(stderr, "usage: dam22_bridge DAM.EXE [OPTION]...\n"
+				     "       dam22_bridge -install SETUP.EXE FOLDER\n");
 		return 1;
 	}
 	try
