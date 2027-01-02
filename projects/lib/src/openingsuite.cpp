@@ -31,6 +31,7 @@ OpeningSuite::OpeningSuite(const QString& fen)
 	  m_gameIndex(0),
 	  m_startIndex(0),
 	  m_epdFieldCount(0),
+	  m_variant("standard"),
 	  m_fen(fen),
 	  m_file(nullptr),
 	  m_epdStream(nullptr),
@@ -48,6 +49,7 @@ OpeningSuite::OpeningSuite(const QString& fileName,
 	  m_gameIndex(0),
 	  m_startIndex(startIndex),
 	  m_epdFieldCount(0),
+	  m_variant("standard"),
 	  m_fileName(fileName),
 	  m_file(nullptr),
 	  m_epdStream(nullptr),
@@ -82,6 +84,11 @@ OpeningSuite::Order OpeningSuite::order() const
 void OpeningSuite::setEpdFieldCount(int count)
 {
 	m_epdFieldCount = count;
+}
+
+void OpeningSuite::setVariant(const QString& variant)
+{
+	m_variant = variant;
 }
 
 bool OpeningSuite::isNull() const
@@ -238,6 +245,7 @@ PgnGame OpeningSuite::nextGame(int maxPlies)
 		if (pos.pos != -1)
 			m_pgnStream->seek(pos.pos, pos.lineNumber);
 
+		m_pgnStream->setVariant(m_variant);
 		ok = game.read(*m_pgnStream, maxPlies);
 
 		// Rewind the PGN input file

@@ -34,6 +34,7 @@ class tst_Extension: public QObject
 		void epd();
 		void refereeStops();
 		void bridge();
+		void pgnOpenings();
 		void engineDoesNotStart();
 };
 
@@ -243,6 +244,21 @@ void tst_Extension::refereeStops()
 	for (const char* fen : {"1 white", "1 black", "1 white"})
 	{
 		QVERIFY(fragile.position("nim-misere", fen, QStringList("1"), &position));
+void tst_Extension::pgnOpenings()
+{
+	QTemporaryDir dir;
+	write(dir.filePath("nim.pgn"),
+	      "[Event \"1\"]\n\n1. 3x 1x *\n\n"
+	      "[Event \"2\"]\n[Variant \"nim-misere\"]\n\n1. 2x *\n\n"
+	      "[Event \"3\"]\n[FEN \"8 black\"]\n\n1... 1x *\n\n"
+	      "[Event \"4\"]\n[FEN \"7 black\"]\n\n*\n");
+	OpeningSuite suite(dir.filePath("nim.pgn"), OpeningSuite::PgnFormat);
+	suite.setVariant("nim");
+	QVERIFY(suite.initialize());
+	for (const int size : {2, 1, 1, 0, 2})
+		QCOMPARE(suite.nextGame(10).moves().size(), size);
+}
+
 		QCOMPARE(position.fen.left(1), QString("0"));
 		QCOMPARE(position.result.winner(), position.side);
 	}

@@ -89,6 +89,11 @@ class LIB_EXPORT OpeningSuite
 		 */
 		void setEpdFieldCount(int count);
 		/*!
+		 * Sets the chess variant of the games in a PGN file that don't
+		 * have a Variant tag to \a variant. The default is "standard".
+		 */
+		void setVariant(const QString& variant);
+		/*!
 		 * Returns true if the suite contains no data; otherwise
 		 * returns false.
 		 */
@@ -128,6 +133,7 @@ class LIB_EXPORT OpeningSuite
 		int m_gameIndex;
 		int m_startIndex;
 		int m_epdFieldCount;
+		QString m_variant;
 		QString m_fileName;
 		QString m_fen;
 		QFile* m_file;

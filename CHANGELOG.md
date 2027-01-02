@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `-maxmoves` also limits games with an engine that doesn't say how deep it thinks
 - `-debug` without `all` can have other options after it
 - `engines.json` can have the `arguments` of an engine
+- `-openings` reads the games of a PGN file by the rules of `-variant` if they don't have a Variant tag
 
 ### Changed
 
