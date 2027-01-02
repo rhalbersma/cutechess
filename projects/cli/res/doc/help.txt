@@ -11,6 +11,7 @@ Options:
 			of their authors, and add them to the configured
 			engines. Without NAME, display the engines that can be
 			installed
+  -install-all		Install all of those engines
   -engine OPTIONS	Add an engine defined by OPTIONS to the tournament
   -each OPTIONS		Apply OPTIONS to each engine in the tournament
   -variant VARIANT	Set the chess variant to VARIANT, which can be one of:

@@ -780,7 +780,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 }
 
 // Without names it says which engines there are.
-int installEngines(const QStringList& names, QTextStream& out)
+int installEngines(QStringList names, bool all, QTextStream& out)
 {
 	EngineInstaller installer(CuteChessCoreApplication::engineFile());
 	for (const auto& catalog : Extension::catalogs())
@@ -797,6 +797,12 @@ int installEngines(const QStringList& names, QTextStream& out)
 		return 1;
 	}
 
+	if (all)
+	{
+		for (const auto& entry : installer.entries())
+			names << entry.id;
+	}
+
 	if (names.isEmpty())
 	{
 		for (const auto& entry : installer.entries())
@@ -811,7 +817,7 @@ int installEngines(const QStringList& names, QTextStream& out)
 	}
 
 	int result = 0;
-	for (const auto& name : names)
+	for (const auto& name : std::as_const(names))
 	{
 		if (installer.install(name))
 		{
@@ -887,8 +893,10 @@ int main(int argc, char* argv[])
 	{
 		const auto index = arguments.indexOf(option);
 		if (index >= 0)
-			return installEngines(arguments.mid(index + 1), out);
+			return installEngines(arguments.mid(index + 1), false, out);
 	}
+	if (arguments.contains("-install-all") || arguments.contains("--install-all"))
+		return installEngines(QStringList(), true, out);
 
 	s_match = parseMatch(arguments, &app);
 	if (s_match == nullptr)

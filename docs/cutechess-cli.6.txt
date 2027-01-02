@@ -282,6 +282,9 @@ DESCRIPTION
 	     extension has the checksum of is refused.	Without a name,
 	     display the engines that can be installed.
 
+     -install-all
+	     Install all engines that -install displays and exit.
+
    Engine Options
      conf=arg
 	     Use an engine with the name arg from engine configuration file.
