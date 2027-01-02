@@ -17,7 +17,7 @@ void tst_OpeningSuite::size_data()
 	QTest::addColumn<OpeningSuite::Format>("format");
 	QTest::addColumn<int>("size");
 
-	const QByteArray fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -;\n");
+	const QByteArray fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - hmvc 0; fmvn 1;\n");
 	const QByteArray game("[Event \"?\"]\n\n1. e4 e5 *\n\n");
 
 	QTest::newRow("epd") << fen + fen + fen << OpeningSuite::EpdFormat << 3;
