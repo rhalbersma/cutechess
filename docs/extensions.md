@@ -39,37 +39,8 @@ that is installed. `arguments` is optional. So are `referee`, `protocols` and `e
 
 ## The referee
 
-Cute Chess sends a question in one line, and the referee answers it in one or more:
-
-| Question | Answer, line by line |
-| :------- | :------------------- |
-| `referee` | `id name NAME`, a line `variant NAME OTHER...` for each variant, with its other names if it has any, and `refereeok` |
-| `variant NAME` | `board WIDTH HEIGHT`, a line `tag NAME VALUE` for each extra PGN tag, and `startpos FEN` |
-| `position startpos moves MOVE...` | `position FEN`, `turn white` or `turn black`, `moves MOVE...` with all the legal ones, and `result` |
-| `position fen FEN moves MOVE...` | the same, from another position |
-| `quit` | none: the referee ends |
-
-For example, here with the draughts variant Frisian:
-
-    > variant frisian
-    board 10 10
-    tag GameType 40,W,10,10,N2,0
-    startpos W:B1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20:W31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50
-    > position startpos moves 32-28 19-23
-    position W:B1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,23:W28,31,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50
-    turn white
-    moves 28x19x23=28x19
-    result none
-
-- The last line is `result none`, or `result white`, `result black` or `result draw` with the reason after it. In place of
-  the last line there may be `illegal MOVE` or `error TEXT`.
-- `position` always has the whole game, as in UCI. Apart from the variant a referee has nothing to remember, and one
-  process can serve any number of games. Cute Chess starts one for each thread that plays games.
-- A move has no spaces or `=` in it. `MOVE=RECORD` is a move that has another notation in PGN.
-- A FEN is anything that the game needs. It may have spaces, but then always as many as the starting position, so that
-  Cute Chess can find the end of it in an EPD file.
-- The sides take turns.
-- Cute Chess ignores lines that it doesn't know. It waits 10 seconds for an answer.
+The referee is a program that knows the rules. Cute Chess asks it for the variants of the game, the legal moves and the
+result, in lines of text. [referee.txt](referee.txt) describes the protocol, with an example.
 
 ## Bridges
 

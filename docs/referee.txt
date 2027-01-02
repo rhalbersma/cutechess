@@ -1,0 +1,162 @@
+Description of the referee protocol
+===================================
+
+A referee is a program that knows the rules of a game. Cute Chess starts it and
+asks it which moves are legal and who has won, so that it can run matches in a
+game that it doesn't know itself. A referee doesn't play: that is for engines.
+
+extensions.md says how to tell Cute Chess that there is a referee.
+
+
+General
+-------
+
+* The referee reads questions from its standard input and writes the answers to
+  its standard output. It can write anything to its standard error.
+
+* A question is one line. An answer is one or more lines. A line ends with "\n"
+  or "\r\n", and its words have a space in between. The text is UTF-8.
+
+* The referee only speaks when it is asked. It answers a question before it
+  reads the next one, and doesn't keep an answer in a buffer.
+
+* Cute Chess knows that an answer is complete by the first word of its last
+  line, which is one of these:
+
+	refereeok, startpos, result, illegal, error
+
+* Cute Chess ignores other lines that it doesn't know, so a referee may add
+  some.
+
+* A referee that doesn't answer within 10 seconds is stopped. If a referee
+  stops, Cute Chess starts it again and repeats the question.
+
+* The only thing that a referee remembers between two questions is the variant.
+  So one process can serve any number of games. Cute Chess starts one for each
+  of its threads that plays games.
+
+
+Questions and answers
+---------------------
+
+* referee
+
+	The first question. The answer has these lines:
+
+	id name <name>
+		The name of the referee.
+
+	variant <name> [<other name> ...]
+		One line for each variant, with its other names, if any. A
+		name has no spaces in it.
+
+	refereeok
+		The last line.
+
+* variant <name>
+
+	The next questions are about this variant. The answer has these lines:
+
+	board <width> <height>
+		The size of the board, each from 1 to 30.
+
+	tag <name> <value>
+		One line for each tag that the PGN of a game has besides the
+		usual ones, if any. The value may have spaces in it.
+
+	startpos <fen>
+		The starting position, and the last line.
+
+* position [startpos | fen <fen>] [moves <move> ...]
+
+	The position after these moves from the starting position, or from
+	another one. As in UCI the question always has all moves of the game,
+	because a repetition may depend on them. The answer has these lines:
+
+	position <fen>
+		The position after the moves.
+
+	turn [white | black]
+		The side to move.
+
+	moves [<move> ...]
+		All legal moves, in any order. The line has no moves if there
+		are none.
+
+	result [none | white <reason> | black <reason> | draw <reason>]
+		"none" if the game goes on, and otherwise the winner, or
+		"draw", with the reason in words. This is the last line.
+		There may still be legal moves if the game has ended.
+
+	In place of all these lines the answer may be:
+
+	illegal <move>
+		The first move in the question that is not legal.
+
+* quit
+
+	The referee ends, without an answer. It also ends at the end of its
+	input.
+
+Any question can have this answer:
+
+	error <text>
+		The question makes no sense, or there is no such variant or
+		position. The text says what is wrong.
+
+
+Moves
+-----
+
+* The moves are those that the engines use. A move has no spaces and no "=" in
+  it.
+
+* If a move is written in another way in PGN, the answer has both, with "=" in
+  between: first the one for engines, and then the one for PGN. For example, in
+  draughts "28x19x23=28x19".
+
+* The moves in a question are always those for engines.
+
+* The sides take turns.
+
+
+Positions
+---------
+
+* A FEN is anything that the game needs to describe a position, in one line.
+
+* It may have spaces in it, but always as many as the one in "startpos", so that
+  Cute Chess can find its end in an EPD file. The word "moves" can't be in it.
+
+
+Example
+-------
+
+The game is Nim. There is a heap of 10 stones, each side takes 1, 2 or 3 of them
+in turn, and who takes the last one wins. The position is the number of stones
+that are left and the side to move. In PGN a move has an "x" after it.
+
+Lines with ">" are questions, and lines with "<" are answers.
+
+> referee
+< id name Nim
+< variant nim heap
+< variant nim-misere
+< refereeok
+> variant nim
+< board 1 10
+< tag Stones 10 in all
+< startpos 10 white
+> position startpos moves 3 3 2
+< position 2 black
+< turn black
+< moves 1=1x 2=2x
+< result none
+> position fen 5 black moves 3 2
+< position 0 black
+< turn black
+< moves
+< result white last stone
+> position startpos moves 4
+< illegal 4
+> quit
