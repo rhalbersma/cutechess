@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is stronger, if any
 - Normalized Elo in the results of a match between two engines, and for `-sprt` with `model=normalized`
 - SPRT over pairs of games with the same opening and reversed colors, with `pairs=true`
+- `-games all` plays every opening of `-openings` in each encounter
 
 ### Fixed
 
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `-debug` without `all` can have other options after it
 - `-openings` reads the games of a PGN file by the rules of `-variant` if they don't have a Variant tag
 - `engines.json` can have the `arguments` of an engine
+- `-repeat` before `-games` no longer warns about the number of games
 
 ### Changed
 

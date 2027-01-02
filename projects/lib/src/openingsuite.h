@@ -82,6 +82,8 @@ class LIB_EXPORT OpeningSuite
 		Format format() const;
 		/*! Returns the order in which openings are picked. */
 		Order order() const;
+		/*! Returns the number of openings, for which it reads the whole file. */
+		int size() const;
 		/*!
 		 * Sets the number of fields that a FEN string has in the EPD
 		 * records to \a count. The default is 0, for those of chess.

@@ -269,10 +269,12 @@
   <dd>Set the event name to <var class="Ar">arg</var>.</dd>
   <dt id="games"><a class="permalink" href="#games"><code class="Fl">-games</code></a>
     <var class="Ar">n</var></dt>
-  <dd>Play <var class="Ar">n</var> games per encounter. This value should be set
-      to an even number in tournaments with more than two players to make sure
-      that each player plays an equal number of games with white and black
-      pieces.</dd>
+  <dd>Play <var class="Ar">n</var> games per encounter. If
+      <var class="Ar">n</var> is <code class="Cm">all</code>, every opening of
+      <code class="Fl">-openings</code> is played in an encounter, as often as
+      <code class="Fl">-repeat</code> says. This value should be set to an even
+      number in tournaments with more than two players to make sure that each
+      player plays an equal number of games with white and black pieces.</dd>
   <dt id="rounds"><a class="permalink" href="#rounds"><code class="Fl">-rounds</code></a>
     <var class="Ar">n</var></dt>
   <dd>Multiply the number of rounds to play by <var class="Ar">n</var>. For
