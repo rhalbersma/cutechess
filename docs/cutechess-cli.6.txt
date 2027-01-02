@@ -279,11 +279,10 @@ DESCRIPTION
 	     their authors and exit.  Each engine gets a folder of its own in
 	     the folder engines beside the engine configuration file, and a
 	     place in that file.  A download that is not the one that the
-	     extension has the checksum of is refused.	Without a name,
-	     display the engines that can be installed.
-
-     -install-all
-	     Install all engines that -install displays and exit.
+	     extension has the checksum of is refused.	If name is a file,
+	     such as extensions/draughts/engines/catalog.json, install all
+	     engines in it.  Without a name, display the engines that can be
+	     installed.
 
    Engine Options
      conf=arg

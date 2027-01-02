@@ -82,7 +82,8 @@ is that of the engine.
 
 ## The engines
 
-`engines` names a file with engines that `cutechess-cli -install` can install from the websites of their authors:
+`engines` names a file with engines that `cutechess-cli -install` can install from the websites of their authors,
+each by its `id`, or all of them by the name of the file:
 
 ```json
 [

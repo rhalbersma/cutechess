@@ -24,6 +24,7 @@
 #include <QTextStream>
 #include <QStringList>
 #include <QFile>
+#include <QFileInfo>
 #include <QMetaType>
 #include <QSysInfo>
 
@@ -779,33 +780,42 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 	return match;
 }
 
-// Without names it says which engines there are.
-int installEngines(QStringList names, bool all, QTextStream& out)
+bool installEngine(EngineInstaller& installer, const QString& id, QTextStream& out)
 {
-	EngineInstaller installer(CuteChessCoreApplication::engineFile());
-	for (const auto& catalog : Extension::catalogs())
+	if (!installer.install(id))
 	{
-		if (!installer.loadCatalog(catalog.fileName, catalog.folder))
+		qWarning("%s", qUtf8Printable(installer.errorString()));
+		return false;
+	}
+	out << "Installed " << installer.engineName() << ", use it with -engine conf=\""
+	    << installer.engineName() << "\"" << '\n';
+	out.flush();
+	return true;
+}
+
+// Each argument is the name of an engine, or that of a file with engines, which
+// are all installed. Without arguments it says which engines there are.
+int installEngines(const QStringList& arguments, QTextStream& out)
+{
+	const auto catalogs = Extension::catalogs();
+	EngineInstaller known(CuteChessCoreApplication::engineFile());
+	for (const auto& catalog : catalogs)
+	{
+		if (!known.loadCatalog(catalog.fileName, catalog.folder))
 		{
-			qWarning("%s", qUtf8Printable(installer.errorString()));
+			qWarning("%s", qUtf8Printable(known.errorString()));
 			return 1;
 		}
 	}
-	if (installer.entries().isEmpty())
-	{
-		qWarning("No extension has engines to install on this computer");
-		return 1;
-	}
 
-	if (all)
+	if (arguments.isEmpty())
 	{
-		for (const auto& entry : installer.entries())
-			names << entry.id;
-	}
-
-	if (names.isEmpty())
-	{
-		for (const auto& entry : installer.entries())
+		if (known.entries().isEmpty())
+		{
+			qWarning("No extension has engines to install on this computer");
+			return 1;
+		}
+		for (const auto& entry : known.entries())
 		{
 			out << entry.id.leftJustified(24) << entry.version.leftJustified(12)
 			    << entry.variants.join(", ") << '\n'
@@ -816,22 +826,40 @@ int installEngines(QStringList names, bool all, QTextStream& out)
 		return 0;
 	}
 
-	int result = 0;
-	for (const auto& name : std::as_const(names))
+	bool ok = true;
+	for (const auto& argument : arguments)
 	{
-		if (installer.install(name))
+		const QFileInfo file(argument);
+		if (!file.isFile())
 		{
-			out << "Installed " << installer.engineName() << ", use it with -engine conf=\""
-			    << installer.engineName() << "\"" << '\n';
-			out.flush();
+			ok = installEngine(known, argument, out) && ok;
+			continue;
 		}
-		else
+
+		// The installer programs of an extension are in its own folder
+		QString folder(file.absolutePath());
+		for (const auto& catalog : catalogs)
+		{
+			if (QFileInfo(catalog.fileName) == file)
+				folder = catalog.folder;
+		}
+		EngineInstaller installer(CuteChessCoreApplication::engineFile());
+		if (!installer.loadCatalog(argument, folder))
 		{
 			qWarning("%s", qUtf8Printable(installer.errorString()));
-			result = 1;
+			ok = false;
+			continue;
 		}
+		if (installer.entries().isEmpty())
+		{
+			qWarning("%s has no engines for this computer", qUtf8Printable(argument));
+			ok = false;
+		}
+		const auto entries = installer.entries();
+		for (const auto& entry : entries)
+			ok = installEngine(installer, entry.id, out) && ok;
 	}
-	return result;
+	return ok ? 0 : 1;
 }
 
 } // anonymous namespace
@@ -893,10 +921,8 @@ int main(int argc, char* argv[])
 	{
 		const auto index = arguments.indexOf(option);
 		if (index >= 0)
-			return installEngines(arguments.mid(index + 1), false, out);
+			return installEngines(arguments.mid(index + 1), out);
 	}
-	if (arguments.contains("-install-all") || arguments.contains("--install-all"))
-		return installEngines(QStringList(), true, out);
 
 	s_match = parseMatch(arguments, &app);
 	if (s_match == nullptr)
