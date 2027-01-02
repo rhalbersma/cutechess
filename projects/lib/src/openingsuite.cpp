@@ -77,6 +77,34 @@ OpeningSuite::Order OpeningSuite::order() const
 	return m_order;
 }
 
+int OpeningSuite::size() const
+{
+	QFile file(m_fileName);
+	if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+		return 0;
+
+	int count = 0;
+	if (m_format == EpdFormat)
+	{
+		while (!file.atEnd())
+		{
+			if (!file.readLine().trimmed().isEmpty())
+				count++;
+		}
+	}
+	else
+	{
+		PgnStream stream(&file);
+		while (stream.nextGame())
+		{
+			while (stream.readNext() != PgnStream::NoToken)
+				;
+			count++;
+		}
+	}
+	return count;
+}
+
 bool OpeningSuite::isNull() const
 {
 	return m_epdStream == nullptr && m_pgnStream == nullptr;

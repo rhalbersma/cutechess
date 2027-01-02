@@ -269,7 +269,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 	parser.addOption("-tbpieces", QMetaType::Int, 1, 1);
 	parser.addOption("-tbignore50", QMetaType::Bool, 0, 0);
 	parser.addOption("-event", QMetaType::QString, 1, 1);
-	parser.addOption("-games", QMetaType::Int, 1, 1);
+	parser.addOption("-games", QMetaType::QString, 1, 1);
 	parser.addOption("-rounds", QMetaType::Int, 1, 1);
 	parser.addOption("-sprt", QMetaType::QStringList);
 	parser.addOption("-ratinginterval", QMetaType::Int, 1, 1);
@@ -307,6 +307,9 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 	QList<EngineData> engines;
 	QStringList eachOptions;
 	GameAdjudicator adjudicator;
+	const OpeningSuite* openings = nullptr; // with the default policy
+	int repetitions = 1;
+	bool playsAllOpenings = false;
 
 	const auto options = parser.options();
 	for (const auto& option : options)
@@ -405,8 +408,9 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// Number of games per encounter
 		else if (name == "-games")
 		{
-			ok = value.toInt() > 0;
-			if (ok)
+			playsAllOpenings = value.toString() == "all";
+			ok = playsAllOpenings || value.toInt() > 0;
+			if (ok && !playsAllOpenings)
 				tournament->setGamesPerEncounter(value.toInt());
 		}
 		// Multiplier for the number of tournament rounds
@@ -551,7 +555,11 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 					qInfo("Indexing opening suite...");
 				ok = suite->initialize();
 				if (ok)
+				{
 					tournament->setOpeningSuite(suite);
+					if (policy == OpeningPolicy::DefaultPolicy)
+						openings = suite;
+				}
 				else
 					delete suite;
 			}
@@ -602,12 +610,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 			if (ok && rep >= 1)
 			{
 				tournament->setOpeningRepetitions(rep);
-
-				if (tournament->gamesPerEncounter() % rep)
-					qWarning("%d opening repetitions vs"
-						" %d games per encounter",
-						rep,
-						tournament->gamesPerEncounter());
+				repetitions = rep;
 			}
 			else
 				ok = false;
@@ -719,6 +722,21 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		qWarning("At least two engines are needed");
 		ok = false;
 	}
+
+	if (ok && playsAllOpenings)
+	{
+		const int count = openings != nullptr ? openings->size() : 0;
+		if (count > 0)
+			tournament->setGamesPerEncounter(count * repetitions);
+		else
+		{
+			qWarning("-games all needs a file with -openings, and its default policy");
+			ok = false;
+		}
+	}
+	if (ok && tournament->gamesPerEncounter() % repetitions)
+		qWarning("%d opening repetitions vs %d games per encounter",
+			 repetitions, tournament->gamesPerEncounter());
 
 	if (!ok)
 	{

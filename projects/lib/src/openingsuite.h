@@ -82,6 +82,8 @@ class LIB_EXPORT OpeningSuite
 		Format format() const;
 		/*! Returns the order in which openings are picked. */
 		Order order() const;
+		/*! Returns the number of openings, for which it reads the whole file. */
+		int size() const;
 		/*!
 		 * Returns true if the suite contains no data; otherwise
 		 * returns false.

@@ -149,10 +149,11 @@ DESCRIPTION
 	     Set the event name to arg.
 
      -games n
-	     Play n games per encounter.  This value should be set to an even
-	     number in tournaments with more than two players to make sure
-	     that each player plays an equal number of games with white and
-	     black pieces.
+	     Play n games per encounter.  If n is all, every opening of
+	     -openings is played in an encounter, as often as -repeat says.
+	     This value should be set to an even number in tournaments with
+	     more than two players to make sure that each player plays an
+	     equal number of games with white and black pieces.
 
      -rounds n
 	     Multiply the number of rounds to play by n.  For two-player
