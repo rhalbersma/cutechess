@@ -7,6 +7,7 @@
 #include <QThread>
 #include <board/board.h>
 #include <board/boardfactory.h>
+#include <chessgame.h>
 #include <chessplayer.h>
 #include <enginebuilder.h>
 #include <engineconfiguration.h>
@@ -16,6 +17,7 @@
 #include <pgnstream.h>
 #include <extension.h>
 #include <referee.h>
+#include <timecontrol.h>
 
 class tst_Extension: public QObject
 {
@@ -32,9 +34,11 @@ class tst_Extension: public QObject
 		void threads();
 		void pgn();
 		void epd();
+		void pgnOpenings();
 		void refereeStops();
 		void bridge();
-		void pgnOpenings();
+		void claims_data();
+		void claims();
 		void engineDoesNotStart();
 };
 
@@ -67,11 +71,14 @@ void tst_Extension::initTestCase()
 	const QFileInfo nim(NIM_PROGRAM);
 	QVERIFY(QDir(dir.path()).mkpath("nim/bin"));
 	QVERIFY(QDir(dir.path()).mkpath("other"));
+	QJsonObject trusted(program(nim.absoluteFilePath(), "bridge"));
+	trusted["trust"] = true;
 	const QJsonObject json
 	{
 		{"name", "Nim"},
 		{"referee", program(nim.absoluteFilePath(), "referee")},
 		{"protocols", QJsonObject{{"nimp", program(nim.absoluteFilePath(), "bridge")},
+					  {"trusted", trusted},
 					  {"uci", program(nim.absoluteFilePath(), "bridge")}}},
 		{"engines", "engines.json"}
 	};
@@ -237,13 +244,6 @@ void tst_Extension::epd()
 	QCOMPARE(QScopedPointer<Chess::Board>(create("standard"))->epdFieldCount(), 0);
 }
 
-void tst_Extension::refereeStops()
-{
-	Referee fragile(NIM_PROGRAM, QStringList("fragile"));
-	Referee::Position position;
-	for (const char* fen : {"1 white", "1 black", "1 white"})
-	{
-		QVERIFY(fragile.position("nim-misere", fen, QStringList("1"), &position));
 void tst_Extension::pgnOpenings()
 {
 	QTemporaryDir dir;
@@ -259,6 +259,13 @@ void tst_Extension::pgnOpenings()
 		QCOMPARE(suite.nextGame(10).moves().size(), size);
 }
 
+void tst_Extension::refereeStops()
+{
+	Referee fragile(NIM_PROGRAM, QStringList("fragile"));
+	Referee::Position position;
+	for (const char* fen : {"1 white", "1 black", "1 white"})
+	{
+		QVERIFY(fragile.position("nim-misere", fen, QStringList("1"), &position));
 		QCOMPARE(position.fen.left(1), QString("0"));
 		QCOMPARE(position.result.winner(), position.side);
 	}
@@ -278,6 +285,40 @@ void tst_Extension::bridge()
 	QTRY_COMPARE(player->name(), QString("an engine with arguments"));
 	QTRY_VERIFY(player->supportsVariant("nim-misere"));
 	player->kill();
+}
+
+void tst_Extension::claims_data()
+{
+	QTest::addColumn<QString>("protocol");
+	QTest::addColumn<QString>("claim");
+	QTest::addColumn<QString>("result");
+
+	QTest::newRow("resign") << "nimp" << "resign" << "0-1 {White resigns}";
+	QTest::newRow("draw") << "trusted" << "draw" << "1/2-1/2 {Draw by adjudication: claimed by white}";
+	QTest::newRow("win") << "trusted" << "win" << "1-0 {White wins by adjudication: claimed by white}";
+	QTest::newRow("untrusted draw") << "nimp" << "draw" << "0-1 {Black wins by adjudication: Invalid result claim}";
+	QTest::newRow("untrusted win") << "nimp" << "win" << "0-1 {Black wins by adjudication: Invalid result claim}";
+	QTest::newRow("not a claim") << "trusted" << "lose" << "0-1 {White makes an illegal move: lose}";
+}
+
+void tst_Extension::claims()
+{
+	QFETCH(QString, protocol);
+	QFETCH(QString, claim);
+	QFETCH(QString, result);
+
+	PgnGame pgn;
+	ChessGame game(create("nim"), &pgn);
+	game.setTimeControl(TimeControl("10"));
+	for (const auto side : {Chess::Side::White, Chess::Side::Black})
+	{
+		EngineConfiguration config("", claim, protocol);
+		game.setPlayer(side, EngineBuilder(config).create(nullptr, nullptr, nullptr, nullptr));
+	}
+	QSignalSpy finished(&game, SIGNAL(finished(ChessGame*, Chess::Result)));
+	game.start();
+	QTRY_COMPARE(finished.count(), 1);
+	QCOMPARE(game.result().toVerboseString(), result);
 }
 
 void tst_Extension::engineDoesNotStart()

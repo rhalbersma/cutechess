@@ -4,7 +4,7 @@
 // Usage:
 //   nim referee             the referee
 //   nim fragile             the referee, which stops after each position
-//   nim bridge COMMAND...   a UCI engine with COMMAND as its name
+//   nim bridge COMMAND...   a UCI engine with COMMAND as its name, which is its answer to each position too
 
 #include <iostream>
 #include <sstream>
@@ -93,6 +93,8 @@ void bridge(int argc, char* argv[])
 				std::cout << ' ' << argv[i];
 			std::cout << "\noption name UCI_Variant type combo default nim var nim var nim-misere\nuciok" << std::endl;
 		}
+		else if (line.rfind("go", 0) == 0)
+			std::cout << "bestmove " << argv[2] << std::endl;
 		else if (line == "isready")
 			std::cout << "readyok" << std::endl;
 		else if (line == "quit")

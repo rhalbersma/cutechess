@@ -113,6 +113,8 @@ ChessPlayer* EngineBuilder::create(QObject* receiver,
 				 receiver, method);
 	engine->setDevice(process);
 	engine->applyConfiguration(m_config);
+	if (bridge.trust)
+		engine->setClaimsValidated(false);
 
 	engine->start();
 	return engine;

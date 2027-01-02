@@ -44,7 +44,9 @@
  *
  * A protocol is that of engines which don't speak UCI or Xboard. Its program is
  * a bridge: it speaks UCI to Cute Chess, and gets the command line of the
- * engine, which it starts, as its last arguments.
+ * engine, which it starts, as its last arguments. Instead of a move it can
+ * answer "bestmove resign", "bestmove draw" or "bestmove win". The last two are
+ * for a protocol in which the engine ends the game, and need "trust": true.
  *
  * The engines are those that EngineInstaller can install.
  *
@@ -61,6 +63,7 @@ class LIB_EXPORT Extension
 		{
 			QString command;
 			QStringList arguments;
+			bool trust = false;	//!< Is a bridge's claim of a draw or a win true?
 		};
 
 		/*! The engines that an extension knows. */

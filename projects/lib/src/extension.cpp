@@ -69,6 +69,7 @@ Extension::Program programFromJson(const QDir& dir, const QJsonValue& value)
 	const QJsonArray arguments(object["arguments"].toArray());
 	for (const QJsonValue& argument : arguments)
 		program.arguments.append(argument.toString());
+	program.trust = object["trust"].toBool();
 	return program;
 }
 

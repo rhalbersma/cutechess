@@ -588,6 +588,22 @@ EngineOption* UciEngine::parseOption(QStringView line)
 	return nullptr;
 }
 
+bool UciEngine::endGame(const QString& claim)
+{
+	// UCI has no words for it. These are of USI, and bridges of extensions use them.
+	if (claim == QLatin1String("resign"))
+		forfeit(Chess::Result::Resignation);
+	else if (claim == QLatin1String("draw"))
+		claimResult(Chess::Result(Chess::Result::Adjudication, Chess::Side::NoSide,
+					  tr("claimed by %1").arg(side().toString())));
+	else if (claim == QLatin1String("win"))
+		claimResult(Chess::Result(Chess::Result::Adjudication, side(),
+					  tr("claimed by %1").arg(side().toString())));
+	else
+		return false;
+	return true;
+}
+
 void UciEngine::parseLine(const QString& line)
 {
 	auto input = tokenize(line);
@@ -667,6 +683,8 @@ void UciEngine::parseLine(const QString& line)
 
 		auto bestmove = tokenize(args);
 		QString moveString(bestmove.first.toString());
+		if (endGame(moveString))
+			return;
 		m_moveStrings += " " + moveString;
 		Chess::Move move = board()->moveFromString(moveString);
 		if (move.isNull())

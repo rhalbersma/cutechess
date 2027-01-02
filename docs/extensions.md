@@ -35,7 +35,8 @@ This file is in the folder of the extension:
 ```
 
 A command is a path from this folder, in which `.exe` may be left out, or if there is no such file the name of a program
-that is installed. `arguments` is optional. So are `referee`, `protocols` and `engines`.
+that is installed. `arguments` is optional, and so is `trust`, which is about [bridges](#bridges). So are `referee`,
+`protocols` and `engines`.
 
 ## The referee
 
@@ -50,6 +51,11 @@ and the FEN are those of the referee.
 A bridge is a program that speaks UCI to Cute Chess, and the protocol of the engine to the engine. It gets the command and
 the arguments of the engine after its own arguments, starts it, and ends when Cute Chess says `quit`. Its working directory
 is that of the engine.
+
+An engine can also end the game. Then the bridge answers `bestmove resign`, `bestmove draw` or `bestmove win`, as in the USI
+protocol of shogi, instead of a move. Cute Chess doesn't believe a claim of a draw or a win, and the engine that makes one loses,
+unless the protocol has `"trust": true` in `extension.json`. That's for protocols in which an engine can end the game without
+asking, and the other one has to accept it.
 
 ## The engines
 

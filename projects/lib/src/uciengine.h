@@ -71,6 +71,8 @@ class LIB_EXPORT UciEngine : public ChessEngine
 		QString sanPv(const QVarLengthArray<QStringView>& tokens);
 
 	private:
+		// Ends the game if \a claim is not a move but a result.
+		bool endGame(const QString& claim);
 		enum PonderState
 		{
 			NotPondering,
