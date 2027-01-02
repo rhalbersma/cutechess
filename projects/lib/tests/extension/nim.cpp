@@ -1,4 +1,4 @@
-// A plug-in for the tests. The game is Nim with one heap: a side takes 1, 2 or 3
+// An extension for the tests. The game is Nim with one heap: a side takes 1, 2 or 3
 // stones, and who takes the last one wins. With "misere" that side loses.
 //
 // Usage:

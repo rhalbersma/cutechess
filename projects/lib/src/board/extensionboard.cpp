@@ -16,11 +16,11 @@
     along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "pluginboard.h"
+#include "extensionboard.h"
 
 namespace Chess {
 
-PluginBoard::PluginBoard(const Referee::Variant& variant,
+ExtensionBoard::ExtensionBoard(const Referee::Variant& variant,
 			 const QString& program,
 			 const QStringList& arguments)
 	: Board(new Zobrist()),
@@ -30,56 +30,56 @@ PluginBoard::PluginBoard(const Referee::Variant& variant,
 	  m_positions(1)
 {
 	// Never on the board, but the base class needs a type
-	setPieceType(1, QCoreApplication::translate("PluginBoard", "piece"), "P");
+	setPieceType(1, QCoreApplication::translate("ExtensionBoard", "piece"), "P");
 }
 
-Board* PluginBoard::copy() const
+Board* ExtensionBoard::copy() const
 {
-	return new PluginBoard(*this);
+	return new ExtensionBoard(*this);
 }
 
-Referee* PluginBoard::referee() const
+Referee* ExtensionBoard::referee() const
 {
 	// A board may move to another thread, but a process can't.
 	return Referee::instance(m_program, m_arguments);
 }
 
-QString PluginBoard::variant() const
+QString ExtensionBoard::variant() const
 {
 	return m_variant.name;
 }
 
-int PluginBoard::width() const
+int ExtensionBoard::width() const
 {
 	return m_variant.width;
 }
 
-int PluginBoard::height() const
+int ExtensionBoard::height() const
 {
 	return m_variant.height;
 }
 
-QString PluginBoard::defaultFenString() const
+QString ExtensionBoard::defaultFenString() const
 {
 	return m_variant.startingFen;
 }
 
-int PluginBoard::epdFieldCount() const
+int ExtensionBoard::epdFieldCount() const
 {
 	return m_variant.startingFen.split(' ', Qt::SkipEmptyParts).size();
 }
 
-QList< QPair<QString, QString> > PluginBoard::pgnTags() const
+QList< QPair<QString, QString> > ExtensionBoard::pgnTags() const
 {
 	return m_variant.tags;
 }
 
-QString PluginBoard::fenString(FenNotation) const
+QString ExtensionBoard::fenString(FenNotation) const
 {
 	return m_positions.last().fen;
 }
 
-bool PluginBoard::setFenString(const QString& fen)
+bool ExtensionBoard::setFenString(const QString& fen)
 {
 	Referee::Position position;
 	if (fen.isEmpty() || !referee()->position(variant(), fen, QStringList(), &position))
@@ -99,27 +99,27 @@ bool PluginBoard::setFenString(const QString& fen)
 	return true;
 }
 
-QString PluginBoard::vFenString(FenNotation) const
+QString ExtensionBoard::vFenString(FenNotation) const
 {
 	return QString();
 }
 
-bool PluginBoard::vSetFenString(const QStringList&)
+bool ExtensionBoard::vSetFenString(const QStringList&)
 {
 	return true;
 }
 
-void PluginBoard::vInitialize()
+void ExtensionBoard::vInitialize()
 {
 }
 
-Move PluginBoard::moveAt(int index) const
+Move ExtensionBoard::moveAt(int index) const
 {
 	const int square = squareIndex(Square(0, 0));
 	return Move(square, square, index);
 }
 
-void PluginBoard::vMakeMove(const Move& move, BoardTransition*)
+void ExtensionBoard::vMakeMove(const Move& move, BoardTransition*)
 {
 	m_moves.append(m_positions.last().moves.at(move.promotion()).engine);
 
@@ -134,50 +134,50 @@ void PluginBoard::vMakeMove(const Move& move, BoardTransition*)
 	m_positions.append(position);
 }
 
-void PluginBoard::vUndoMove(const Move&)
+void ExtensionBoard::vUndoMove(const Move&)
 {
 	m_moves.removeLast();
 	m_positions.removeLast();
 }
 
-void PluginBoard::generateMoves(QVarLengthArray<Move>& moves, int) const
+void ExtensionBoard::generateMoves(QVarLengthArray<Move>& moves, int) const
 {
 	moves.clear();
 	for (int i = 0; i < m_positions.last().moves.size(); i++)
 		moves.append(moveAt(i));
 }
 
-bool PluginBoard::moveExists(const Move& move) const
+bool ExtensionBoard::moveExists(const Move& move) const
 {
 	return move.promotion() < m_positions.last().moves.size()
 	    && move == moveAt(move.promotion());
 }
 
-void PluginBoard::generateMovesForPiece(QVarLengthArray<Move>&, int, int) const
+void ExtensionBoard::generateMovesForPiece(QVarLengthArray<Move>&, int, int) const
 {
 }
 
-bool PluginBoard::isLegalPosition()
-{
-	return true;
-}
-
-bool PluginBoard::vIsLegalMove(const Move&)
+bool ExtensionBoard::isLegalPosition()
 {
 	return true;
 }
 
-QString PluginBoard::lanMoveString(const Move& move)
+bool ExtensionBoard::vIsLegalMove(const Move&)
+{
+	return true;
+}
+
+QString ExtensionBoard::lanMoveString(const Move& move)
 {
 	return m_positions.last().moves.at(move.promotion()).engine;
 }
 
-QString PluginBoard::sanMoveString(const Move& move)
+QString ExtensionBoard::sanMoveString(const Move& move)
 {
 	return m_positions.last().moves.at(move.promotion()).record;
 }
 
-Move PluginBoard::moveFromLanString(const QString& str)
+Move ExtensionBoard::moveFromLanString(const QString& str)
 {
 	const auto& moves = m_positions.last().moves;
 	for (int i = 0; i < moves.size(); i++)
@@ -188,7 +188,7 @@ Move PluginBoard::moveFromLanString(const QString& str)
 	return Move();
 }
 
-Move PluginBoard::moveFromSanString(const QString& str)
+Move ExtensionBoard::moveFromSanString(const QString& str)
 {
 	const auto& moves = m_positions.last().moves;
 	for (int i = 0; i < moves.size(); i++)
@@ -199,7 +199,7 @@ Move PluginBoard::moveFromSanString(const QString& str)
 	return Move();
 }
 
-Result PluginBoard::result()
+Result ExtensionBoard::result()
 {
 	return m_positions.last().result;
 }

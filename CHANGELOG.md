@@ -7,9 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- `cutechess-cli` loads plug-ins, which add games that Cute Chess doesn't know and protocols other than UCI and
-  Xboard. See [Plug-ins](docs/plugins.md).
-- `cutechess-cli -install` installs the engines that a plug-in knows from the websites of their authors
+- `cutechess-cli` loads extensions, which add games that Cute Chess doesn't know and protocols other than UCI and
+  Xboard. See [Extensions](docs/extensions.md).
+- `cutechess-cli -install` installs the engines that an extension knows from the websites of their authors
 - Two-sided SPRT: `-sprt` with `twosided=true` finds out which of two engines is stronger, if any
 - Normalized Elo in the results of a match between two engines, and for `-sprt` with `model=normalized`
 - SPRT over pairs of games with the same opening and reversed colors, with `pairs=true`

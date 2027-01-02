@@ -34,7 +34,7 @@ message(STATUS "Setting up build for Cute Chess version ${CUTECHESS_VERSION}")
 
 add_library(lib STATIC
 	projects/lib/src/board/boardfactory.cpp
-	projects/lib/src/board/pluginboard.cpp
+	projects/lib/src/board/extensionboard.cpp
 	projects/lib/src/board/twokingseachboard.cpp
 	projects/lib/src/board/placementboard.cpp
 	projects/lib/src/board/oukboard.cpp
@@ -108,7 +108,7 @@ add_library(lib STATIC
 	projects/lib/src/enginetextoption.cpp
 	projects/lib/src/openingsuite.cpp
 	projects/lib/src/engineinstaller.cpp
-	projects/lib/src/plugin.cpp
+	projects/lib/src/extension.cpp
 	projects/lib/src/referee.cpp
 	projects/lib/src/econode.cpp
 	projects/lib/src/gamemanager.cpp
@@ -304,12 +304,12 @@ if(WITH_TESTS)
 	add_unit_test(polyglotbook projects/lib/tests/polyglotbook/tst_polyglotbook.cpp)
 	add_unit_test(xboardengine projects/lib/tests/xboardengine/tst_xboardengine.cpp)
 	add_unit_test(uciengine projects/lib/tests/uciengine/tst_uciengine.cpp)
-	add_executable(nim projects/lib/tests/plugin/nim.cpp)
+	add_executable(nim projects/lib/tests/extension/nim.cpp)
 	add_unit_test(engineinstaller projects/lib/tests/engineinstaller/tst_engineinstaller.cpp)
 	target_compile_definitions(test_engineinstaller PRIVATE CMAKE_PROGRAM="${CMAKE_COMMAND}")
-	add_unit_test(plugin projects/lib/tests/plugin/tst_plugin.cpp)
-	target_compile_definitions(test_plugin PRIVATE NIM_PROGRAM="$<TARGET_FILE:nim>")
-	add_dependencies(test_plugin nim)
+	add_unit_test(extension projects/lib/tests/extension/tst_extension.cpp)
+	target_compile_definitions(test_extension PRIVATE NIM_PROGRAM="$<TARGET_FILE:nim>")
+	add_dependencies(test_extension nim)
 	add_unit_test(jsonparser projects/lib/components/json/tests/parser/tst_jsonparser.cpp)
 	add_unit_test(jsonserializer projects/lib/components/json/tests/serializer/tst_jsonserializer.cpp)
 endif()

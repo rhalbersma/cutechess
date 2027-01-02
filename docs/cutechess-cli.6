@@ -450,13 +450,13 @@ Display help information.
 .It Fl engines
 Display a list of configured engines and exit.
 .It Fl install Op Ar name ...
-Install engines that a plug-in knows from the websites of their authors and
+Install engines that an extension knows from the websites of their authors and
 exit.
 Each engine gets a folder of its own in the folder
 .Pa engines
 beside the engine configuration file, and a place in that file.
 A download that is not the one that
-the plug-in has the checksum of is refused.
+the extension has the checksum of is refused.
 Without a
 .Ar name ,
 display the engines that can be installed.
@@ -481,8 +481,8 @@ Redirect standard error output to file
 .Ar arg .
 .It Ic proto Ns = Ns Bq Cm uci | Cm xboard
 Set the chess protocol.
-Plug-ins can add others, see
-.Sx PLUG-INS .
+Extensions can add others, see
+.Sx EXTENSIONS .
 .It Ic tc Ns = Ns Bq Ar tcformat | Cm inf
 Set the time control.
 The format is moves/time+increment,
@@ -597,19 +597,19 @@ of rounds to play will be 30, and the total number of games 120.
 In each two-game encounter colors are switched between games and the
 same opening line is played in both games.
 .El
-.Sh PLUG-INS
-A plug-in adds variants of another game than chess, or protocols of engines
+.Sh EXTENSIONS
+An extension adds variants of another game than chess, or protocols of engines
 that speak neither UCI nor Xboard.
 .Nm
 loads those in the folder
-.Pa plugins
+.Pa extensions
 beside the program, and in the folder
-.Pa plugins
+.Pa extensions
 beside the
 .Pa engines.json
 of the user.
 The file
-.Pa docs/plugins.md
+.Pa docs/extensions.md
 describes how to make one.
 .Sh SEE ALSO
 .Xr cutechess-engines.json 5

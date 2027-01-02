@@ -36,7 +36,7 @@
 #include <board/boardfactory.h>
 #include <enginefactory.h>
 #include <engineinstaller.h>
-#include <plugin.h>
+#include <extension.h>
 #include <enginetextoption.h>
 #include <openingsuite.h>
 #include <sprt.h>
@@ -333,7 +333,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 		// Chess variant (default: standard chess)
 		else if (name == "-variant")
 		{
-			const QString variant(Plugin::variant(value.toString()));
+			const QString variant(Extension::variant(value.toString()));
 			ok = Chess::BoardFactory::variants().contains(variant);
 			if (ok)
 				tournament->setVariant(variant);
@@ -783,7 +783,7 @@ EngineMatch* parseMatch(const QStringList& args, QObject* parent)
 int installEngines(const QStringList& names, QTextStream& out)
 {
 	EngineInstaller installer(CuteChessCoreApplication::engineFile());
-	for (const auto& catalog : Plugin::catalogs())
+	for (const auto& catalog : Extension::catalogs())
 	{
 		if (!installer.loadCatalog(catalog.fileName, catalog.folder))
 		{
@@ -793,7 +793,7 @@ int installEngines(const QStringList& names, QTextStream& out)
 	}
 	if (installer.entries().isEmpty())
 	{
-		qWarning("No plug-in has engines to install on this computer");
+		qWarning("No extension has engines to install on this computer");
 		return 1;
 	}
 
@@ -880,8 +880,8 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	Plugin::loadAll(CuteChessCoreApplication::applicationDirPath() + "/plugins");
-	Plugin::loadAll(app.configPath() + "/plugins");
+	Extension::loadAll(CuteChessCoreApplication::applicationDirPath() + "/extensions");
+	Extension::loadAll(app.configPath() + "/extensions");
 
 	for (const char* option : {"-install", "--install"})
 	{

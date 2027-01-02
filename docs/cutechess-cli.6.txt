@@ -275,12 +275,12 @@ DESCRIPTION
 	     Display a list of configured engines and exit.
 
      -install [name ...]
-	     Install engines that a plug-in knows from the websites of their
-	     authors and exit.	Each engine gets a folder of its own in the
-	     folder engines beside the engine configuration file, and a place
-	     in that file.  A download that is not the one that the plug-in
-	     has the checksum of is refused.  Without a name, display the
-	     engines that can be installed.
+	     Install engines that an extension knows from the websites of
+	     their authors and exit.  Each engine gets a folder of its own in
+	     the folder engines beside the engine configuration file, and a
+	     place in that file.  A download that is not the one that the
+	     extension has the checksum of is refused.	Without a name,
+	     display the engines that can be installed.
 
    Engine Options
      conf=arg
@@ -299,7 +299,8 @@ DESCRIPTION
 	     Redirect standard error output to file arg.
 
      proto=[uci | xboard]
-	     Set the chess protocol.  Plug-ins can add others, see PLUG-INS.
+	     Set the chess protocol.  Extensions can add others, see
+	     EXTENSIONS.
 
      tc=[tcformat | inf]
 	     Set the time control.  The format is moves/time+increment, where
@@ -404,12 +405,12 @@ EXAMPLES
      o	 In each two-game encounter colors are switched between games and the
 	 same opening line is played in both games.
 
-PLUG-INS
-     A plug-in adds variants of another game than chess, or protocols of
+EXTENSIONS
+     An extension adds variants of another game than chess, or protocols of
      engines that speak neither UCI nor Xboard.	 cutechess-cli loads those in
-     the folder plugins beside the program, and in the folder plugins beside
-     the engines.json of the user.  The file docs/plugins.md describes how to
-     make one.
+     the folder extensions beside the program, and in the folder extensions
+     beside the engines.json of the user.  The file docs/extensions.md
+     describes how to make one.
 
 SEE ALSO
      cutechess-engines.json(5)

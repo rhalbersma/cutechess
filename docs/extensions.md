@@ -1,27 +1,27 @@
-# Plug-ins
+# Extensions
 
-A plug-in lets Cute Chess play a game that it doesn't know. It brings a program with the rules of the game, the
+An extension lets Cute Chess play a game that it doesn't know. It brings a program with the rules of the game, the
 *referee*, and programs that let engines play which speak neither UCI nor Xboard, the *bridges*. Cute Chess does
 the rest as it does for chess: tournaments, clocks, openings, adjudication by score, game records, Elo and SPRT.
 
 The programs talk to Cute Chess in text on their standard input and output, as engines do. So they can be written in any
 language, and a mistake in one of them can't bring down Cute Chess.
 
-For now `cutechess-cli` loads plug-ins, and the graphical program doesn't, because it can't show their boards.
+For now `cutechess-cli` loads extensions, and the graphical program doesn't, because it can't show their boards.
 
 ## Installing one
 
-Put the folder of the plug-in in the folder `plugins` beside `cutechess-cli`, or in the folder `plugins` beside the
+Put the folder of the extension in the folder `extensions` beside `cutechess-cli`, or in the folder `extensions` beside the
 `engines.json` of your user account (`~/.config/cutechess` on Linux, `%APPDATA%\cutechess` on Windows). Its variants and
 protocols can then be used like any other:
 
     cutechess-cli -variant frisian -engine cmd=first proto=hub -engine cmd=second proto=uci -each tc=10+0.1
 
-A plug-in contains programs that Cute Chess starts, so install only those that you trust.
+An extension contains programs that Cute Chess starts, so install only those that you trust.
 
-## plugin.json
+## extension.json
 
-This file is in the folder of the plug-in:
+This file is in the folder of the extension:
 
 ```json
 {
@@ -103,7 +103,7 @@ is that of the engine.
 - `platform` is `windows`, `linux` or `macos`. An engine for more of them is there more than once.
 - `sha256` is the checksum of the download. Another file than that is refused.
 - `kind` is `archive`, `file` for a download that is the engine, `setup` for a program made with Inno Setup, or `other`.
-  For `other` there is an `"installer": { "command": "...", "arguments": [] }` in the plug-in, which gets the download and
+  For `other` there is an `"installer": { "command": "...", "arguments": [] }` in the extension, which gets the download and
   the folder of the engine after its arguments.
 - `engine` goes to `engines.json`, with the paths in it completed.
 - `needs` is optional, and says what not every computer has. `uses` too: with `{ "a.dll": "other" }` the engine gets the

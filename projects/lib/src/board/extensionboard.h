@@ -16,8 +16,8 @@
     along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef PLUGINBOARD_H
-#define PLUGINBOARD_H
+#ifndef EXTENSIONBOARD_H
+#define EXTENSIONBOARD_H
 
 #include "board.h"
 #include "referee.h"
@@ -34,14 +34,14 @@ namespace Chess {
  * A Move holds the number of the move among the legal ones in place of the
  * promotion. Its squares have no meaning.
  */
-class LIB_EXPORT PluginBoard : public Board
+class LIB_EXPORT ExtensionBoard : public Board
 {
 	public:
 		/*!
 		 * Creates a board for \a variant, with the rules of the referee
 		 * that is \a program with \a arguments.
 		 */
-		PluginBoard(const Referee::Variant& variant,
+		ExtensionBoard(const Referee::Variant& variant,
 			    const QString& program,
 			    const QStringList& arguments);
 
@@ -91,4 +91,4 @@ class LIB_EXPORT PluginBoard : public Board
 };
 
 } // namespace Chess
-#endif // PLUGINBOARD_H
+#endif // EXTENSIONBOARD_H

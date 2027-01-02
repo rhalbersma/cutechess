@@ -16,7 +16,7 @@
     along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "plugin.h"
+#include "extension.h"
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -24,16 +24,16 @@
 #include <QJsonObject>
 #include <QMap>
 #include "board/boardfactory.h"
-#include "board/pluginboard.h"
+#include "board/extensionboard.h"
 #include "enginefactory.h"
 #include "referee.h"
 #include "uciengine.h"
 
 namespace {
 
-QMap<QString, Plugin::Program>& bridges()
+QMap<QString, Extension::Program>& bridges()
 {
-	static QMap<QString, Plugin::Program> bridges;
+	static QMap<QString, Extension::Program> bridges;
 	return bridges;
 }
 
@@ -43,16 +43,16 @@ QMap<QString, QString>& aliases()
 	return aliases;
 }
 
-QList<Plugin::Catalog>& allCatalogs()
+QList<Extension::Catalog>& allCatalogs()
 {
-	static QList<Plugin::Catalog> catalogs;
+	static QList<Extension::Catalog> catalogs;
 	return catalogs;
 }
 
-Plugin::Program programFromJson(const QDir& dir, const QJsonValue& value)
+Extension::Program programFromJson(const QDir& dir, const QJsonValue& value)
 {
 	const QJsonObject object(value.toObject());
-	Plugin::Program program;
+	Extension::Program program;
 	program.command = object["command"].toString();
 
 	// On Windows the name doesn't need its suffix
@@ -74,26 +74,26 @@ Plugin::Program programFromJson(const QDir& dir, const QJsonValue& value)
 
 } // anonymous namespace
 
-void Plugin::loadAll(const QString& path)
+void Extension::loadAll(const QString& path)
 {
 	const QDir dir(path);
 	const auto folders = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 	for (const QString& folder : folders)
 	{
-		if (!dir.exists(folder + "/plugin.json"))
+		if (!dir.exists(folder + "/extension.json"))
 			continue;
 
 		QString error;
 		if (!load(dir.absoluteFilePath(folder), &error))
-			qWarning("Cannot load plug-in %s: %s",
+			qWarning("Cannot load extension %s: %s",
 				 qUtf8Printable(folder), qUtf8Printable(error));
 	}
 }
 
-bool Plugin::load(const QString& path, QString* error)
+bool Extension::load(const QString& path, QString* error)
 {
 	const QDir dir(path);
-	QFile file(dir.filePath("plugin.json"));
+	QFile file(dir.filePath("extension.json"));
 	if (!file.open(QIODevice::ReadOnly))
 	{
 		*error = file.errorString();
@@ -104,7 +104,7 @@ bool Plugin::load(const QString& path, QString* error)
 	const QJsonObject json(QJsonDocument::fromJson(file.readAll(), &parseError).object());
 	if (json.isEmpty())
 	{
-		*error = tr("plugin.json: %1").arg(parseError.errorString());
+		*error = tr("extension.json: %1").arg(parseError.errorString());
 		return false;
 	}
 
@@ -122,7 +122,7 @@ bool Plugin::load(const QString& path, QString* error)
 	}
 	else if (json.contains("referee"))
 	{
-		*error = tr("plugin.json: the referee has no command");
+		*error = tr("extension.json: the referee has no command");
 		return false;
 	}
 
@@ -133,7 +133,7 @@ bool Plugin::load(const QString& path, QString* error)
 		const Program bridge(programFromJson(dir, it.value()));
 		if (bridge.command.isEmpty())
 		{
-			*error = tr("plugin.json: protocol %1 has no command").arg(it.key());
+			*error = tr("extension.json: protocol %1 has no command").arg(it.key());
 			return false;
 		}
 		protocols[it.key()] = bridge;
@@ -144,13 +144,13 @@ bool Plugin::load(const QString& path, QString* error)
 	{
 		if (catalog.isEmpty() || !dir.exists(catalog))
 		{
-			*error = tr("plugin.json: there is no file %1 with engines").arg(catalog);
+			*error = tr("extension.json: there is no file %1 with engines").arg(catalog);
 			return false;
 		}
 		allCatalogs() << Catalog{dir.absoluteFilePath(catalog), dir.absolutePath()};
 	}
 
-	// A plug-in can't replace what is there already
+	// An extension can't replace what is there already
 	for (const Referee::Variant& variant : std::as_const(variants))
 	{
 		if (Chess::BoardFactory::variants().contains(variant.name))
@@ -160,7 +160,7 @@ bool Plugin::load(const QString& path, QString* error)
 		}
 		Chess::BoardFactory::registry()->add([variant, referee]() -> Chess::Board*
 		{
-			return new Chess::PluginBoard(variant, referee.command, referee.arguments);
+			return new Chess::ExtensionBoard(variant, referee.command, referee.arguments);
 		}, variant.name);
 	}
 	for (const Referee::Variant& variant : std::as_const(variants))
@@ -184,17 +184,17 @@ bool Plugin::load(const QString& path, QString* error)
 	return true;
 }
 
-Plugin::Program Plugin::bridge(const QString& protocol)
+Extension::Program Extension::bridge(const QString& protocol)
 {
 	return bridges().value(protocol);
 }
 
-QList<Plugin::Catalog> Plugin::catalogs()
+QList<Extension::Catalog> Extension::catalogs()
 {
 	return allCatalogs();
 }
 
-QString Plugin::variant(const QString& name)
+QString Extension::variant(const QString& name)
 {
 	return aliases().value(name, name);
 }

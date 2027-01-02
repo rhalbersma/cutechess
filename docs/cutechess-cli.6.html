@@ -416,12 +416,12 @@
   <dd>Display a list of configured engines and exit.</dd>
   <dt id="install"><a class="permalink" href="#install"><code class="Fl">-install</code></a>
     [<var class="Ar">name ...</var>]</dt>
-  <dd>Install engines that a plug-in knows from the websites of their authors
+  <dd>Install engines that an extension knows from the websites of their authors
       and exit. Each engine gets a folder of its own in the folder
       <span class="Pa">engines</span> beside the engine configuration file, and
-      a place in that file. A download that is not the one that the plug-in has
-      the checksum of is refused. Without a <var class="Ar">name</var>, display
-      the engines that can be installed.</dd>
+      a place in that file. A download that is not the one that the extension
+      has the checksum of is refused. Without a <var class="Ar">name</var>,
+      display the engines that can be installed.</dd>
 </dl>
 <section class="Ss">
 <h2 class="Ss" id="Engine_Options"><a class="permalink" href="#Engine_Options">Engine
@@ -440,8 +440,8 @@
   <dd>Redirect standard error output to file <var class="Ar">arg</var>.</dd>
   <dt id="proto"><a class="permalink" href="#proto"><code class="Ic">proto</code></a>=[<code class="Cm">uci</code>
     | <code class="Cm">xboard</code>]</dt>
-  <dd>Set the chess protocol. Plug-ins can add others, see
-      <a class="Sx" href="#PLUG_INS">PLUG-INS</a>.</dd>
+  <dd>Set the chess protocol. Extensions can add others, see
+      <a class="Sx" href="#EXTENSIONS">EXTENSIONS</a>.</dd>
   <dt id="tc"><a class="permalink" href="#tc"><code class="Ic">tc</code></a>=[<var class="Ar">tcformat</var>
     | <code class="Cm">inf</code>]</dt>
   <dd>Set the time control. The format is moves/time+increment, where
@@ -541,14 +541,14 @@
 </ul>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="PLUG-INS"><a class="permalink" href="#PLUG-INS">PLUG-INS</a></h1>
-<p class="Pp">A plug-in adds variants of another game than chess, or protocols
-    of engines that speak neither UCI nor Xboard.
+<h1 class="Sh" id="EXTENSIONS"><a class="permalink" href="#EXTENSIONS">EXTENSIONS</a></h1>
+<p class="Pp">An extension adds variants of another game than chess, or
+    protocols of engines that speak neither UCI nor Xboard.
     <code class="Nm">cutechess-cli</code> loads those in the folder
-    <span class="Pa">plugins</span> beside the program, and in the folder
-    <span class="Pa">plugins</span> beside the
+    <span class="Pa">extensions</span> beside the program, and in the folder
+    <span class="Pa">extensions</span> beside the
     <span class="Pa">engines.json</span> of the user. The file
-    <span class="Pa">docs/plugins.md</span> describes how to make one.</p>
+    <span class="Pa">docs/extensions.md</span> describes how to make one.</p>
 </section>
 <section class="Sh">
 <h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE

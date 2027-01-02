@@ -31,7 +31,7 @@
 /*!
  * \brief A program that knows the rules of a game.
  *
- * A plug-in can bring a referee for games that Cute Chess itself doesn't know.
+ * An extension can bring a referee for games that Cute Chess itself doesn't know.
  * It reads questions from its standard input, and writes the answers to its
  * standard output:
  *

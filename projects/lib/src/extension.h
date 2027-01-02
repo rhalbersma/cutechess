@@ -16,8 +16,8 @@
     along with Cute Chess.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef PLUGIN_H
-#define PLUGIN_H
+#ifndef EXTENSION_H
+#define EXTENSION_H
 
 #include <QCoreApplication>
 #include <QStringList>
@@ -25,7 +25,7 @@
 /*!
  * \brief A game that Cute Chess doesn't know by itself.
  *
- * A plug-in is a folder with a file plugin.json, which names programs that come
+ * An extension is a folder with a file extension.json, which names programs that come
  * with it:
  *
  * \code
@@ -48,36 +48,36 @@
  *
  * The engines are those that EngineInstaller can install.
  *
- * All three are optional. A command is a path from the folder of the plug-in, or if
+ * All three are optional. A command is a path from the folder of the extension, or if
  * there is no such file the name of a program that is installed.
  */
-class LIB_EXPORT Plugin
+class LIB_EXPORT Extension
 {
-	Q_DECLARE_TR_FUNCTIONS(Plugin)
+	Q_DECLARE_TR_FUNCTIONS(Extension)
 
 	public:
-		/*! A program that comes with a plug-in. */
+		/*! A program that comes with an extension. */
 		struct Program
 		{
 			QString command;
 			QStringList arguments;
 		};
 
-		/*! The engines that a plug-in knows. */
+		/*! The engines that an extension knows. */
 		struct Catalog
 		{
 			QString fileName;
-			QString folder;		//!< That of the plug-in.
+			QString folder;		//!< That of the extension.
 		};
 
 		/*!
-		 * Loads all plug-ins that are in folders of their own in \a path.
-		 * It's not an error if there are none. A plug-in that doesn't work
+		 * Loads all extensions that are in folders of their own in \a path.
+		 * It's not an error if there are none. An extension that doesn't work
 		 * gives a warning.
 		 */
 		static void loadAll(const QString& path);
 		/*!
-		 * Loads the plug-in in the folder \a path.
+		 * Loads the extension in the folder \a path.
 		 * Returns true if successful; otherwise returns false and sets
 		 * \a error.
 		 */
@@ -87,7 +87,7 @@ class LIB_EXPORT Plugin
 		 * protocol doesn't need one.
 		 */
 		static Program bridge(const QString& protocol);
-		/*! Returns the catalogs of engines of all plug-ins. */
+		/*! Returns the catalogs of engines of all extensions. */
 		static QList<Catalog> catalogs();
 		/*!
 		 * Returns the name of the variant for which \a name is another name,
@@ -96,7 +96,7 @@ class LIB_EXPORT Plugin
 		static QString variant(const QString& name);
 
 	private:
-		Plugin();
+		Extension();
 };
 
-#endif // PLUGIN_H
+#endif // EXTENSION_H

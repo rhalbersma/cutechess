@@ -105,8 +105,8 @@ ENGINE CONFIGURATION
 	     The engine command.
 
      protocol : "uci" | "xboard"
-	     The chess engine protocol used by this engine.  Plug-ins can add
-	     others.
+	     The chess engine protocol used by this engine.  Extensions can
+	     add others.
 
      Other available options for an engine configuration are:
 

@@ -14,17 +14,17 @@
 #include <openingsuite.h>
 #include <pgngame.h>
 #include <pgnstream.h>
-#include <plugin.h>
+#include <extension.h>
 #include <referee.h>
 
-class tst_Plugin: public QObject
+class tst_Extension: public QObject
 {
 	Q_OBJECT
 
 	private slots:
 		void initTestCase();
-		void brokenPlugins_data();
-		void brokenPlugins();
+		void brokenExtensions_data();
+		void brokenExtensions();
 		void variants();
 		void game();
 		void misere();
@@ -57,12 +57,12 @@ static Chess::Board* create(const QString& variant)
 	return board;
 }
 
-void tst_Plugin::initTestCase()
+void tst_Extension::initTestCase()
 {
 	QTemporaryDir dir;
 	QVERIFY(dir.isValid());
 
-	// The program is in the folder of the plug-in, as it would be
+	// The program is in the folder of the extension, as it would be
 	const QFileInfo nim(NIM_PROGRAM);
 	QVERIFY(QDir(dir.path()).mkpath("nim/bin"));
 	QVERIFY(QDir(dir.path()).mkpath("other"));
@@ -75,17 +75,17 @@ void tst_Plugin::initTestCase()
 		{"engines", "engines.json"}
 	};
 	write(dir.filePath("nim/engines.json"), "[]");
-	write(dir.filePath("nim/plugin.json"), QJsonDocument(json).toJson());
+	write(dir.filePath("nim/extension.json"), QJsonDocument(json).toJson());
 
 	QTest::ignoreMessage(QtWarningMsg, "There is already a protocol uci");
-	Plugin::loadAll(dir.path());
-	Plugin::loadAll(dir.filePath("nothing"));
-	QCOMPARE(Plugin::catalogs().size(), 1);
-	QCOMPARE(Plugin::catalogs()[0].fileName, dir.filePath("nim/engines.json"));
-	QCOMPARE(Plugin::catalogs()[0].folder, dir.filePath("nim"));
+	Extension::loadAll(dir.path());
+	Extension::loadAll(dir.filePath("nothing"));
+	QCOMPARE(Extension::catalogs().size(), 1);
+	QCOMPARE(Extension::catalogs()[0].fileName, dir.filePath("nim/engines.json"));
+	QCOMPARE(Extension::catalogs()[0].folder, dir.filePath("nim"));
 }
 
-void tst_Plugin::brokenPlugins_data()
+void tst_Extension::brokenExtensions_data()
 {
 	QTest::addColumn<QByteArray>("json");
 
@@ -96,36 +96,36 @@ void tst_Plugin::brokenPlugins_data()
 	QTest::newRow("no engines") << QByteArray(R"({"engines": "engines.json"})");
 }
 
-void tst_Plugin::brokenPlugins()
+void tst_Extension::brokenExtensions()
 {
 	QFETCH(QByteArray, json);
 
 	QTemporaryDir dir;
 	QString error;
-	QVERIFY(!Plugin::load(dir.path(), &error));
+	QVERIFY(!Extension::load(dir.path(), &error));
 	QVERIFY(!error.isEmpty());
 
 	error.clear();
-	write(dir.filePath("plugin.json"), json);
-	QVERIFY(!Plugin::load(dir.path(), &error));
+	write(dir.filePath("extension.json"), json);
+	QVERIFY(!Extension::load(dir.path(), &error));
 	QVERIFY(!error.isEmpty());
 	QVERIFY(!EngineFactory::protocols().contains("new"));
 }
 
-void tst_Plugin::variants()
+void tst_Extension::variants()
 {
 	const QStringList variants(Chess::BoardFactory::variants());
 	QVERIFY(variants.contains("nim"));
 	QVERIFY(variants.contains("nim-misere"));
 	QVERIFY(!variants.contains("heap"));
-	QCOMPARE(Plugin::variant("heap"), QString("nim"));
-	QCOMPARE(Plugin::variant("nim"), QString("nim"));
-	QCOMPARE(Plugin::variant("standard"), QString("standard"));
+	QCOMPARE(Extension::variant("heap"), QString("nim"));
+	QCOMPARE(Extension::variant("nim"), QString("nim"));
+	QCOMPARE(Extension::variant("standard"), QString("standard"));
 	QVERIFY(EngineFactory::protocols().contains("nimp"));
-	QVERIFY(Plugin::bridge("uci").command.isEmpty());
+	QVERIFY(Extension::bridge("uci").command.isEmpty());
 }
 
-void tst_Plugin::game()
+void tst_Extension::game()
 {
 	QScopedPointer<Chess::Board> board(create("nim"));
 	QVERIFY(board != nullptr);
@@ -170,7 +170,7 @@ void tst_Plugin::game()
 	QCOMPARE(board->sideToMove(), Chess::Side(Chess::Side::White));
 }
 
-void tst_Plugin::misere()
+void tst_Extension::misere()
 {
 	// Both boards ask the same referee
 	QScopedPointer<Chess::Board> nim(create("nim"));
@@ -186,7 +186,7 @@ void tst_Plugin::misere()
 	QCOMPARE(misere->result().winner(), Chess::Side(Chess::Side::White));
 }
 
-void tst_Plugin::positions()
+void tst_Extension::positions()
 {
 	QScopedPointer<Chess::Board> board(create("nim"));
 	board->makeMove(board->moveFromString("3"));
@@ -198,7 +198,7 @@ void tst_Plugin::positions()
 	QCOMPARE(board->legalMoves().size(), 3);
 }
 
-void tst_Plugin::threads()
+void tst_Extension::threads()
 {
 	// A board is made in one thread, and used in another
 	QScopedPointer<Chess::Board> board(create("nim"));
@@ -213,7 +213,7 @@ void tst_Plugin::threads()
 	QCOMPARE(board->result().winner(), Chess::Side(Chess::Side::Black));
 }
 
-void tst_Plugin::pgn()
+void tst_Extension::pgn()
 {
 	const QByteArray text("[Variant \"nim\"]\n[FEN \"8 black\"]\n\n1... 1x {a comment} 2. 3x 3x 3.1x 1-0\n");
 	PgnStream in(&text);
@@ -224,7 +224,7 @@ void tst_Plugin::pgn()
 	QCOMPARE(game.result().winner(), Chess::Side(Chess::Side::White));
 }
 
-void tst_Plugin::epd()
+void tst_Extension::epd()
 {
 	QTemporaryDir dir;
 	write(dir.filePath("nim.epd"), "9 black id \"nine\";\n5 white\n");
@@ -236,7 +236,7 @@ void tst_Plugin::epd()
 	QCOMPARE(QScopedPointer<Chess::Board>(create("standard"))->epdFieldCount(), 0);
 }
 
-void tst_Plugin::refereeStops()
+void tst_Extension::refereeStops()
 {
 	Referee fragile(NIM_PROGRAM, QStringList("fragile"));
 	Referee::Position position;
@@ -250,7 +250,7 @@ void tst_Plugin::refereeStops()
 	QCOMPARE(fragile.errorString(), QString("illegal 4"));
 }
 
-void tst_Plugin::bridge()
+void tst_Extension::bridge()
 {
 	EngineConfiguration config("", "an engine", "nimp");
 	config.addArgument("with");
@@ -264,7 +264,7 @@ void tst_Plugin::bridge()
 	player->kill();
 }
 
-void tst_Plugin::engineDoesNotStart()
+void tst_Extension::engineDoesNotStart()
 {
 	const EngineConfiguration config("", NIM_PROGRAM, "uci");
 	QScopedPointer<ChessPlayer> player(EngineBuilder(config).create(nullptr, nullptr, nullptr, nullptr));
@@ -273,5 +273,5 @@ void tst_Plugin::engineDoesNotStart()
 	QCOMPARE(player->errorString(), QString("no engine"));
 }
 
-QTEST_MAIN(tst_Plugin)
-#include "tst_plugin.moc"
+QTEST_MAIN(tst_Extension)
+#include "tst_extension.moc"

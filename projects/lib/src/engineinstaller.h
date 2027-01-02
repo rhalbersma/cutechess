@@ -28,7 +28,7 @@
 /*!
  * \brief Installs engines from the websites of their authors.
  *
- * A catalog, which is a JSON file of a plug-in, says for each engine where its author
+ * A catalog, which is a JSON file of an extension, says for each engine where its author
  * offers it, the SHA-256 checksum of that download, and how to run it.
  * Each engine gets a folder of its own, and a place in the engine
  * configuration file (engines.json).
@@ -76,7 +76,7 @@ class LIB_EXPORT EngineInstaller
 		/*!
 		 * Adds the engines in the catalog \a fileName that are for
 		 * \a platform. The command of an installer is a path from
-		 * \a folder, the one of the plug-in. An engine that an earlier
+		 * \a folder, the one of the extension. An engine that an earlier
 		 * catalog has too is left out. Returns false on failure.
 		 */
 		bool loadCatalog(const QString& fileName,

@@ -22,7 +22,7 @@
 
 #include "board/board.h"
 #include "board/boardfactory.h"
-#include "board/pluginboard.h"
+#include "board/extensionboard.h"
 #include "timecontrol.h"
 
 #include "enginebuttonoption.h"
@@ -143,9 +143,9 @@ void UciEngine::startGame()
 	m_ponderHits = 0;
 	m_bmBuffer.clear();
 	m_moveStrings.clear();
-	// Reading the moves of a PV would take the referee of a plug-in too long
+	// Reading the moves of a PV would take the referee of an extension too long
 	m_useDirectPv = directPvList.contains(board()->variant())
-		     || dynamic_cast<Chess::PluginBoard*>(board()) != nullptr;
+		     || dynamic_cast<Chess::ExtensionBoard*>(board()) != nullptr;
 
 	if (board()->isRandomVariant())
 		m_startFen = board()->fenString(Chess::Board::ShredderFen);

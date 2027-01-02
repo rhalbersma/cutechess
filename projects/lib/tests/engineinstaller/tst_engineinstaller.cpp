@@ -41,7 +41,7 @@ class tst_EngineInstaller: public QObject
 		void refusesACatalogThatIsNotComplete_data() const;
 		void refusesACatalogThatIsNotComplete();
 		void knowsThePlatform();
-		void usesTheInstallerOfAPlugin();
+		void usesTheInstallerOfAnExtension();
 		void readsSeveralCatalogs();
 
 	private:
@@ -235,7 +235,7 @@ void tst_EngineInstaller::knowsThePlatform()
 	QCOMPARE(installer.entries().size(), 1);
 }
 
-void tst_EngineInstaller::usesTheInstallerOfAPlugin()
+void tst_EngineInstaller::usesTheInstallerOfAnExtension()
 {
 	writeCatalog();
 	const QString program("\"kind\": \"other\", \"installer\": {\"command\": \"%1\", \"arguments\": [\"-E\", \"copy\"]}");
